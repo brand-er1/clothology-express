@@ -25,6 +25,8 @@ const ConsentCell = ({ consents, keys }: { consents: LabConsentSnapshot; keys: s
   const agreed = entries.every((entry) => entry?.agreed);
   const withdrawn = entries.some((entry) => entry?.action === "withdraw" && !entry.agreed);
   const at = entries.map((entry) => entry?.at).filter(Boolean).sort().pop();
+  // 간소화 신청서(2026-12-01~)는 촬영 동의를 받지 않아 기록이 없다.
+  if (entries.every((entry) => !entry)) return <span className="text-xs text-stone-300">-</span>;
   return (
     <div className="whitespace-nowrap text-xs">
       <StatusBadge tone={agreed ? "green" : withdrawn ? "red" : "neutral"}>{agreed ? "동의" : withdrawn ? "철회" : "미동의"}</StatusBadge>
@@ -154,7 +156,7 @@ const LabApplicationsPage = () => {
           <>
             <DataTable minWidth={1180} head={[
               canManage ? <input type="checkbox" aria-label="이 페이지 전체 선택" checked={allOnPageChecked} onChange={toggleAll} className="h-4 w-4 accent-[#741b2b]" /> : "",
-              "접수일", "상태", "신청자", "연락처 · 이메일", "촬영 참여", "촬영·게시 동의", "개인정보 동의", "이전 양식 신청 내용", "보유 기한",
+              "접수일", "상태", "신청자", "연락처 · 이메일", "개인정보 동의", "촬영·게시 동의(이전 양식)", "이전 양식 신청 내용", "보유 기한",
             ]}>
               {rows.map((row) => {
                 const expired = new Date(row.retention_until) <= new Date();
@@ -182,9 +184,8 @@ const LabApplicationsPage = () => {
                       <p className="tabular-nums text-stone-800">{formatLabPhone(row.phone)}</p>
                       <p className="max-w-[200px] truncate text-stone-500">{row.email ?? "-"}</p>
                     </Td>
-                    <Td className="whitespace-nowrap text-xs text-stone-700">{labFilmingAvailabilityLabel(row.filming_availability) || <span className="text-stone-300">-</span>}</Td>
-                    <Td><ConsentCell consents={row.consents} keys={["filming"]} /></Td>
                     <Td><ConsentCell consents={row.consents} keys={["privacy"]} /></Td>
+                    <Td><ConsentCell consents={row.consents} keys={["filming"]} /></Td>
                     <Td className="text-xs">
                       {!labHasLegacyDetails(row) ? <span className="text-stone-300">-</span> : (
                         <div className="flex items-start gap-2">
@@ -198,6 +199,7 @@ const LabApplicationsPage = () => {
                             {row.garment_types?.length ? <p className="font-semibold text-stone-800">{labGarmentText(row.garment_types, row.garment_type_other)}</p> : null}
                             {row.purpose && <p className="text-stone-500">{labPurposeLabel(row.purpose)}</p>}
                             {row.design_description && <p className="line-clamp-2 leading-5 text-stone-500">{row.design_description}</p>}
+                            {row.filming_availability && <p className="text-[10px] text-stone-400">촬영: {labFilmingAvailabilityLabel(row.filming_availability)}</p>}
                           </div>
                         </div>
                       )}

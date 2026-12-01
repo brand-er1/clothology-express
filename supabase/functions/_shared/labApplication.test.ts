@@ -11,7 +11,6 @@ const valid = {
   phone: "010-1234-5678",
   email: " Gil@Example.com ",
   instagramId: "@Gil.Dong_",
-  filmingAvailability: "discuss",
 };
 
 const consents = (overrides: Record<string, boolean> = {}) =>
@@ -25,7 +24,6 @@ Deno.test("normalizes a valid application for storage", () => {
     phone: "01012345678",
     email: "gil@example.com",
     instagramId: "gil.dong_",
-    filmingAvailability: "discuss",
   });
 });
 
@@ -46,18 +44,19 @@ Deno.test("phone accepts Korean mobile numbers only", () => {
   assertEquals(normalizeLabPhone("02-123-4567"), null);
 });
 
-Deno.test("removed fields (garment, design, images, purpose, future production) never block an application", () => {
+Deno.test("removed fields (garment, design, images, purpose, future production, filming) never block an application", () => {
   const result = validateLabApplication({
     ...valid, garmentTypes: [], garmentTypeOther: "", designDescription: "", size: "", sizeOther: "", purpose: "", reason: "", futureProduction: "",
+    filmingAvailability: "",
   });
   assert(result.ok);
-  assertEquals(Object.keys(result.value).sort(), ["applicantName", "email", "filmingAvailability", "instagramId", "phone"]);
+  assertEquals(Object.keys(result.value).sort(), ["applicantName", "email", "instagramId", "phone"]);
 });
 
 Deno.test("rejects missing required fields", () => {
-  const result = validateLabApplication({ filmingAvailability: "maybe" });
+  const result = validateLabApplication({});
   assert(!result.ok);
-  for (const field of ["applicantName", "phone", "email", "instagramId", "filmingAvailability"]) {
+  for (const field of ["applicantName", "phone", "email", "instagramId"]) {
     assert(field in result.errors, field);
   }
 });
@@ -71,12 +70,11 @@ Deno.test("instagram is required", () => {
   assert(bad.errors.instagramId);
 });
 
-Deno.test("optional filming / marketing consents may be declined, required ones may not", () => {
-  assert(validateLabConsents(consents({ marketing: false })).ok);
-  assert(validateLabConsents(consents({ filming: false, marketing: false })).ok);
+Deno.test("only the privacy consent is asked, and it is required", () => {
+  assert(validateLabConsents(consents()).ok);
   assert(!validateLabConsents(consents({ privacy: false })).ok);
-  assert(!validateLabConsents(consents({ participation: false })).ok);
-  assert(!validateLabConsents(consents().slice(1)).ok);
+  assert(!validateLabConsents([]).ok);
   assert(!validateLabConsents(consents().map((c) => ({ ...c, version: "old" }))).ok);
   assert(!validateLabConsents([...consents(), consents()[0]]).ok);
+  assert(!validateLabConsents([...consents(), { key: "filming", version: "2026-11-23.v1", agreed: true }]).ok);
 });

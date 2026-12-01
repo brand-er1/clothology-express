@@ -13,7 +13,7 @@ import { cn } from "@/lib/utils";
 import { LabSubmitError, submitLabApplication, type LabSubmitResult } from "@/services/labApplications";
 import { getAppPath, getAppUrl } from "@/utils/appUrl";
 import {
-  LAB_CONSENT_DOCUMENTS, LAB_CONTACT, LAB_FILMING_AVAILABILITY, LAB_LIMITS, formatLabPhone, validateLabApplication,
+  LAB_CONSENT_DOCUMENTS, LAB_CONTACT, LAB_LIMITS, formatLabPhone, validateLabApplication,
   type LabApplicationField, type LabApplicationInput,
 } from "../../supabase/functions/_shared/labApplication";
 
@@ -30,10 +30,10 @@ const newSubmissionKey = () => {
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
 };
 
-const emptyInput: LabApplicationInput = { applicantName: "", phone: "", email: "", instagramId: "", filmingAvailability: "" };
+const emptyInput: LabApplicationInput = { applicantName: "", phone: "", email: "", instagramId: "" };
 
 const FIELD_LABEL: Record<LabApplicationField, string> = {
-  applicantName: "이름", phone: "연락처", email: "이메일", instagramId: "인스타그램 아이디", filmingAvailability: "촬영 참여 가능 여부",
+  applicantName: "이름", phone: "연락처", email: "이메일", instagramId: "인스타그램 아이디",
 };
 
 const LOGO_720 = getAppPath("/lab/brander-lab-logo-720.webp");
@@ -95,23 +95,6 @@ const inputClass = (invalid?: boolean) => cn(
   invalid ? "border-rose-400 focus:border-rose-500" : "border-black/15 focus:border-lab",
 );
 
-const Chip = ({ selected, onClick, children, role, disabled }: { selected: boolean; onClick: () => void; children: ReactNode; role: "checkbox" | "radio"; disabled?: boolean }) => (
-  <button
-    type="button"
-    role={role}
-    aria-checked={selected}
-    onClick={onClick}
-    disabled={disabled}
-    className={cn(
-      "inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-full border px-4 text-[14px] font-medium transition disabled:opacity-60",
-      selected ? "border-lab bg-lab text-white" : "border-black/15 bg-white text-stone-700 hover:border-lab hover:text-lab",
-    )}
-  >
-    {selected && <Check className="h-3.5 w-3.5" strokeWidth={2.6} />}
-    {children}
-  </button>
-);
-
 /** 무료 샘플 제작 신청 버튼(페이지 곳곳에서 같은 모양). */
 const ApplyButton = ({ tone = "lab", className, onClick, label = "무료 샘플 제작 신청하기" }: {
   tone?: "lab" | "light"; className?: string; onClick: (event: { preventDefault: () => void }) => void; label?: string;
@@ -157,7 +140,7 @@ const LoginGate = () => (
 // 신청 완료
 // ---------------------------------------------------------------------------
 
-const Complete = ({ result, filmingAgreed }: { result: LabSubmitResult; filmingAgreed: boolean }) => (
+const Complete = ({ result }: { result: LabSubmitResult }) => (
   <section className="page-shell py-16 sm:py-24" aria-live="polite">
     <div className="mx-auto max-w-xl">
       <img src={LOGO_720} alt="BRAND-ER LAB" width={720} height={720} className="h-28 w-28 rounded-2xl object-cover" />
@@ -167,11 +150,6 @@ const Complete = ({ result, filmingAgreed }: { result: LabSubmitResult; filmingA
       </h1>
       <p className="mt-5 text-[15px] leading-7 text-stone-700">신청 내용을 검토한 후 선정 대상자에게 개별 연락드리겠습니다.<br className="hidden sm:inline" /> 만들고 싶은 옷의 디자인과 제작 방향은 선정 후 개별 상담에서 함께 정합니다.</p>
       <p className="mt-2 text-[13.5px] font-medium text-lab">※ 신청이 곧 무료 샘플 제작 확정을 의미하지는 않습니다.</p>
-      <p className="mt-2 text-[13.5px] leading-6 text-stone-600">
-        {filmingAgreed
-          ? "릴스 촬영 · 게시에 동의하셨습니다. 선정되면 촬영 전에 촬영 범위와 게시 기간을 안내드리고 개별 동의를 다시 받습니다."
-          : "릴스 촬영 · 게시에는 동의하지 않으셨습니다. 선정되더라도 동의 없이 촬영하거나 게시하지 않습니다."}
-      </p>
       <dl className="mt-8 grid grid-cols-[6.5rem_1fr] gap-y-2 border-y border-black/10 py-5 text-[14px]">
         <dt className="text-stone-500">접수 번호</dt>
         <dd className="font-display font-semibold tracking-[0.02em] text-[#211b1c]">{result.applicationNo}</dd>
@@ -179,7 +157,7 @@ const Complete = ({ result, filmingAgreed }: { result: LabSubmitResult; filmingA
         <dd className="text-[#211b1c]">{new Date(result.createdAt).toLocaleString("ko-KR", { dateStyle: "long", timeStyle: "short" })}</dd>
       </dl>
       <p className="mt-5 text-[13px] leading-6 text-stone-500">
-        신청 내용 변경 · 취소, 개인정보 삭제, 촬영물 이용 동의 철회는 접수 번호와 함께 문의해주세요.
+        신청 내용 변경 · 취소, 개인정보 삭제는 접수 번호와 함께 문의해주세요.
         <br />
         개인정보책임자 {LAB_CONTACT.privacyOfficer} · <a className="underline underline-offset-4" href={`mailto:${LAB_CONTACT.email}`}>{LAB_CONTACT.email}</a> · <a className="underline underline-offset-4" href={`tel:${LAB_CONTACT.phone.replace(/-/g, "")}`}>{LAB_CONTACT.phone}</a>
       </p>
@@ -276,7 +254,7 @@ const BranderLab = () => {
 
   const pending = [
     ...(Object.keys(validation.errors) as LabApplicationField[]).map((field) => FIELD_LABEL[field]),
-    ...(missingConsents.length ? [`필수 동의 ${missingConsents.length}개`] : []),
+    ...(missingConsents.length ? ["개인정보 수집 및 이용 동의"] : []),
   ];
 
   // 버튼은 항상 누를 수 있다(보내는 중 제외). 빠진 항목이 있으면 안내를 띄우고 첫 번째 항목으로 이동한다.
@@ -317,7 +295,7 @@ const BranderLab = () => {
     <div className="min-h-screen bg-white text-[#211b1c]">
       <Header />
       <main className="pt-16 sm:pt-[72px]">
-        {result ? <Complete result={result} filmingAgreed={consents.filming} /> : (
+        {result ? <Complete result={result} /> : (
           <>
             {/* SECTION 01 (A) — 메인 소개: 5초 안에 "아이디어 → 실제 옷 · 릴스 촬영 · 참여 신청" 전달 */}
             <section aria-labelledby="lab-hero-title" className="overflow-hidden bg-white">
@@ -417,7 +395,7 @@ const BranderLab = () => {
                   <ul className="mt-8 grid gap-2 text-[13px] leading-6 text-stone-500">
                     <li className="flex gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-lab" />신청 비용 없음 · BRAND-ER 회원 로그인 후 1분이면 신청</li>
                     <li className="flex gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-lab" />선정된 신청자에게 의류 샘플 무료 제작 지원</li>
-                    <li className="flex gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-lab" />촬영 · SNS 게시 동의는 별도 선택 — 촬영 없이 제작만 신청할 수도 있습니다</li>
+                    <li className="flex gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-lab" />촬영은 선정 후 범위를 안내드리고 개별 동의를 받아 진행합니다</li>
                     <li className="flex gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-lab" />선정 여부와 일정은 개별 안내</li>
                   </ul>
                 </div>
@@ -440,12 +418,12 @@ const BranderLab = () => {
                   <form ref={formRef} onSubmit={handleSubmit} noValidate className="mt-12 space-y-12 rounded-[22px] bg-white p-5 sm:p-10">
                     <p className="flex items-start gap-2 rounded-[12px] bg-lab-soft px-4 py-3 text-[13.5px] leading-6 text-[#211b1c]">
                       <Check className="mt-1 h-3.5 w-3.5 shrink-0 text-lab" strokeWidth={2.6} />
-                      <span>기본 정보와 동의만 받습니다. 만들고 싶은 옷의 디자인과 제작 방향은 <b className="font-semibold">선정 후 개별 상담</b>에서 함께 정합니다.</span>
+                      <span>기본 정보만 받습니다. 만들고 싶은 옷의 디자인 · 제작 방향과 촬영 여부는 <b className="font-semibold">선정 후 개별 상담</b>에서 함께 정합니다.</span>
                     </p>
 
                     {/* 기본 정보 */}
                     <section className="space-y-6">
-                      <FormGroupTitle index="STEP 01" title="기본 정보" description="선정 결과와 일정 안내를 위해 연락드릴 정보입니다. 공개되지 않습니다." />
+                      <FormGroupTitle index="APPLICANT" title="기본 정보" description="선정 결과와 일정 안내를 위해 연락드릴 정보입니다. 공개되지 않습니다." />
                       <div className="grid gap-6 sm:grid-cols-2">
                         <Field label="이름" required htmlFor="lab-name" error={errorFor("applicantName")}>
                           <input id="lab-name" className={cn(inputClass(Boolean(errorFor("applicantName"))), "h-12")} value={input.applicantName} maxLength={LAB_LIMITS.nameMax}
@@ -467,27 +445,11 @@ const BranderLab = () => {
                       </div>
                     </section>
 
-                    {/* 촬영 참여 · 동의 */}
-                    <section className="space-y-5">
-                      <FormGroupTitle index="STEP 02" title="촬영 참여 및 동의" />
-                      <p className="text-[14px] leading-7 text-stone-700">
-                        BRAND-ER LAB 프로젝트는 선정된 신청자와 상담해 정한 옷을 실제 샘플로 제작하고, 그 과정과 완성품을 브랜더 콘텐츠로 소개합니다.
-                        인터뷰 · 완성품 전달 · 착용 장면 촬영은 <b className="font-semibold text-[#211b1c]">원하시는 분만</b> 참여하며, 촬영 전 범위와 게시 기간을 안내하고 다시 동의를 받습니다.
-                      </p>
-                      <Field label="촬영 참여 가능 여부" required error={errorFor("filmingAvailability")}
-                        hint="선정 검토에 참고하는 응답이며, 촬영 동의가 아닙니다. 실제 촬영은 아래 [선택] 촬영 및 게시 동의와 촬영 전 개별 동의가 모두 있어야 진행됩니다.">
-                        <div role="radiogroup" aria-label="촬영 참여 가능 여부" className="flex flex-wrap gap-2" aria-invalid={Boolean(errorFor("filmingAvailability"))} tabIndex={-1}>
-                          {LAB_FILMING_AVAILABILITY.map((item) => (
-                            <Chip key={item.value} role="radio" selected={input.filmingAvailability === item.value}
-                              onClick={() => { set("filmingAvailability", item.value); setTouched((c) => ({ ...c, filmingAvailability: true })); }} disabled={disabled}>{item.label}</Chip>
-                          ))}
-                        </div>
-                      </Field>
+                    {/* 동의 */}
+                    <section className="space-y-3">
                       <LabConsentPanel value={consents} onChange={setConsents} disabled={disabled} showErrors={attempted} />
                       <p className="text-[12.5px] leading-6 text-stone-500">
-                        촬영 없이 일반 의류 제작만 문의하시려면 <Link to="/design-quote" className="font-semibold text-lab underline underline-offset-4">제작 견적</Link>을 이용해주세요. 촬영 동의 여부와 관계없이 상담해드립니다.
-                        <br />
-                        촬영물 이용 동의 철회, 개인정보 열람 · 정정 · 삭제 요청 및 문의: 개인정보책임자 {LAB_CONTACT.privacyOfficer} ·{" "}
+                        개인정보 열람 · 정정 · 삭제 요청 및 문의: 개인정보책임자 {LAB_CONTACT.privacyOfficer} ·{" "}
                         <a className="underline underline-offset-4 hover:text-lab" href={`mailto:${LAB_CONTACT.email}`}>{LAB_CONTACT.email}</a> ·{" "}
                         <a className="underline underline-offset-4 hover:text-lab" href={`tel:${LAB_CONTACT.phone.replace(/-/g, "")}`}>{LAB_CONTACT.phone}</a>
                       </p>
@@ -513,7 +475,7 @@ const BranderLab = () => {
                           {attempted ? "아래 항목을 확인해주세요: " : "남은 항목: "}{pending.join(" · ")}
                         </p>
                       )}
-                      <p className="mt-3 text-[12.5px] leading-6 text-stone-400">신청은 무료이며 결제가 발생하지 않습니다. 신청이 곧 무료 샘플 제작 확정을 의미하지는 않으며, 신청서 제출만으로 촬영에 동의한 것으로 처리하지 않습니다.</p>
+                      <p className="mt-3 text-[12.5px] leading-6 text-stone-400">신청은 무료이며 결제가 발생하지 않습니다. 신청이 곧 무료 샘플 제작 확정을 의미하지는 않으며, 신청서 제출만으로 촬영에 동의한 것으로 처리하지 않습니다. 촬영은 선정 후 개별 동의를 받은 경우에만 진행합니다.</p>
                     </section>
                   </form>
                   )}

@@ -20,7 +20,7 @@ export class LabSubmitError extends Error {
 export async function submitLabApplication(params: {
   submissionKey: string;
   input: LabApplicationInput;
-  consents: Record<LabConsentKey, boolean>;
+  consents: Partial<Record<LabConsentKey, boolean>>;
 }): Promise<LabSubmitResult> {
   const body = {
     ...params.input,

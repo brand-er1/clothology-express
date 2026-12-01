@@ -5,9 +5,9 @@ import { isUuid, validateLabApplication, validateLabConsents } from "../_shared/
  * BRAND-ER LAB 무료 샘플 제작 신청 접수 (로그인한 회원만 가능).
  *
  * 요청: application/json
- *   { submissionKey, applicantName, phone, email, instagramId, filmingAvailability, consents: [{ key, version, agreed }] }
+ *   { submissionKey, applicantName, phone, email, instagramId, consents: [{ key: "privacy", version, agreed }] }
  *   (2026-12-01 간소화 이전 화면이 보내던 multipart/form-data 의 payload 필드도 받는다. 그때 함께 오던 의류 · 디자인 ·
- *    제작 목적 값과 참고 이미지는 더 이상 받지 않으므로 무시한다.)
+ *    제작 목적 · 촬영 참여 여부 값과 참고 이미지는 더 이상 받지 않으므로 무시한다.)
  *
  * 1) 입력 · 동의를 서버에서 다시 검증한다.
  * 2) 같은 submissionKey 가 이미 접수되었으면 기존 접수 번호를 돌려준다(중복 제출 방지).

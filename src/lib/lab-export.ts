@@ -32,10 +32,14 @@ export const labGarmentText = (types: string[] | null | undefined, other: string
 
 export const labSizeText = (size: string | null, other: string | null) => (!size ? "-" : size === "OTHER" ? `기타(${other ?? ""})` : size);
 
-/** 2026-12-01 간소화 이전 신청서에서 받던 의류 · 디자인 · 제작 목적 · 이미지 정보가 있는지 */
+/** 2026-12-01 간소화 이전 신청서에서 받던 의류 · 디자인 · 제작 목적 · 촬영 참여 여부 · 이미지 정보가 있는지 */
 export const labHasLegacyDetails = (row: {
-  garment_types: string[] | null; design_description: string | null; purpose?: string | null; future_production?: string | null; image_paths?: string[]; image_count?: number;
-}) => Boolean(row.garment_types?.length || row.design_description || row.purpose || row.future_production || row.image_paths?.length || row.image_count);
+  garment_types: string[] | null; design_description: string | null; purpose?: string | null; future_production?: string | null;
+  filming_availability?: string | null; image_paths?: string[]; image_count?: number;
+}) => Boolean(
+  row.garment_types?.length || row.design_description || row.purpose || row.future_production || row.filming_availability
+  || row.image_paths?.length || row.image_count,
+);
 
 const consentText = (consents: LabConsentSnapshot, key: string) => {
   const entry = consents[key];

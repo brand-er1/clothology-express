@@ -116,7 +116,7 @@ export const LabReelsFilmingSection = ({ onApply }: { onApply: (event: { prevent
             ))}
           </ul>
           <p className="mt-6 border-t border-white/10 pt-5 text-[13px] leading-6 text-stone-400">
-            촬영 · SNS 게시 동의는 신청서에서 <b className="font-semibold text-stone-200">별도 선택</b> 항목입니다. 동의하지 않아도 신청할 수 있고, 촬영 없이 제작만 원하시면 신청서에서 선택해주세요.
+            촬영은 신청서에서 받지 않고, 선정 후 촬영 범위 · 게시 기간을 안내드린 뒤 <b className="font-semibold text-stone-200">개별 동의</b>를 받은 경우에만 진행합니다. 촬영 없이 제작만 원하셔도 상담 때 말씀해주세요.
             일반 의류 제작 문의는 <Link to="/design-quote" className="font-semibold text-white underline underline-offset-4">제작 견적</Link>에서 촬영과 관계없이 받습니다.
           </p>
           <div className="mt-6 flex flex-col gap-3 sm:flex-row">

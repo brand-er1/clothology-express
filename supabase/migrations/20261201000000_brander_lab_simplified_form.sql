@@ -1,12 +1,15 @@
 -- BRAND-ER LAB 신청서 간소화 (비파괴적: 기존 신청 · 동의 이력 · 참고 이미지는 그대로 둔다)
 --
 -- 바뀌는 점
---  * 신청 단계에서는 기본 정보(이름 · 연락처 · 이메일 · 인스타그램 아이디) + 촬영 참여 가능 여부 + 동의만 받는다.
---    의류 종류 · 디자인 설명 · 참고 이미지 · 제작 목적(상세) · 향후 추가 생산 의향은 선정 후 개별 상담에서 정한다.
+--  * 신청 단계에서는 기본 정보(이름 · 연락처 · 이메일 · 인스타그램 아이디) + [필수] 개인정보 수집 · 이용 동의만 받는다.
+--    의류 종류 · 디자인 설명 · 참고 이미지 · 제작 목적(상세) · 향후 추가 생산 의향 · 촬영 참여 여부는 선정 후 개별 상담에서 정하고,
+--    촬영은 촬영 전 개별 동의서(lab_filming_agreements)로 받는다.
+--  * 프로젝트 참여 동의 · 릴스 촬영 동의 · 홍보 활용 동의는 신청서에서 받지 않는다(현재 버전 없음).
+--    과거 신청의 동의 이력은 그대로 남고, 관리자는 그 항목의 철회 · 재동의를 마지막 버전 문구로 계속 기록할 수 있다.
 --  * 그래서 garment_types · design_description 의 NOT NULL 을 풀고 CHECK 를 'null 이거나 기존 규칙'으로 완화한다.
 --    (기존 행은 더 엄격한 규칙을 이미 통과했으므로 그대로 유효하다. 열은 지우지 않는다 — 과거 신청 내용 보존)
 --  * 접수 함수 lab_create_application 이 위 항목을 더 이상 요구 · 저장하지 않는다(참고 이미지 경로도 받지 않는다).
---  * 개인정보 수집 항목 · 참여 동의 문구가 바뀌어 동의 문구 버전을 2026-12-01.v1 로 올린다(이전 버전 행은 보관).
+--  * 개인정보 수집 항목이 바뀌어 동의 문구 버전을 2026-12-01.v1 로 올린다(이전 버전 행은 보관).
 --  * 관리자 목록 · CSV 는 의류 종류가 비어 있는 새 신청도 빈 배열로 내려준다.
 
 -- ---------------------------------------------------------------------------
@@ -45,26 +48,17 @@ comment on column public.lab_applications.image_paths is 'storage 버킷 lab-app
 update public.lab_consent_documents set is_current = false where is_current and version <> '2026-12-01.v1';
 
 insert into public.lab_consent_documents (consent_key, version, title, body, is_required, is_current) values
-  ('participation', '2026-12-01.v1', '프로젝트 참여 및 제작 과정 공개 동의',
-   '본인은 브랜더 LAB 무료 샘플 제작 프로젝트의 진행 방식에 대해 안내받았으며, 선정 시 개별 상담을 거쳐 정한 디자인의 제작 과정 및 완성품(의류)이 브랜더의 콘텐츠로 소개될 수 있음에 동의합니다. 본인의 얼굴·음성 등 초상이 담기는 촬영은 이 동의에 포함되지 않으며, 아래 촬영 및 게시 동의와 촬영 전 개별 동의에 따릅니다.',
-   true, true),
-  ('filming', '2026-12-01.v1', '인스타그램 릴스 촬영 및 게시 동의',
-   '본인은 선정 시 길거리 인터뷰, 의류 제작 과정, 완성품 전달 및 착용 장면 촬영에 참여하고, 촬영된 영상과 음성, 초상 등이 편집되어 BRAND-ER LAB 공식 인스타그램 릴스로 게시되는 것에 동의합니다. 이 동의는 선택 사항으로, 동의하지 않아도 신청과 제작 검토는 가능합니다. 신청서 제출만으로 촬영이 확정되지 않으며, 실제 촬영 전에는 촬영 범위, 게시 매체, 이용 기간, 편집 및 재사용 범위를 구체적으로 안내받고 별도로 동의 여부를 결정합니다.',
-   false, true),
   ('privacy', '2026-12-01.v1', '개인정보 수집 및 이용 동의',
    '신청 접수, 참여자 선정 및 연락을 위해 필요한 개인정보의 수집·이용에 동의합니다.',
-   true, true),
-  ('marketing', '2026-12-01.v1', '추가 콘텐츠 및 홍보 활용 동의',
-   '브랜더가 프로젝트 촬영물을 공식 웹사이트, 추가 SNS 콘텐츠 및 홍보 목적으로 활용하는 것에 동의합니다.',
-   false, true)
+   true, true)
 on conflict (consent_key, version) do nothing;
 
 -- ---------------------------------------------------------------------------
--- 3. 접수 함수: 기본 정보 · 촬영 참여 가능 여부 · 동의만 받는다
+-- 3. 접수 함수: 기본 정보 · 개인정보 동의만 받는다
 -- ---------------------------------------------------------------------------
 
--- p_payload: { submissionKey, applicantName, phone, email, instagramId, filmingAvailability, consents: [{ key, version, agreed }] }
--- (이전 화면이 함께 보내던 garmentTypes · designDescription · purpose 등은 무시한다. 시그니처는 권한 유지를 위해 그대로 둔다.)
+-- p_payload: { submissionKey, applicantName, phone, email, instagramId, consents: [{ key: 'privacy', version, agreed }] }
+-- (이전 화면이 함께 보내던 garmentTypes · designDescription · purpose · filmingAvailability 등은 무시한다. 시그니처는 권한 유지를 위해 그대로 둔다.)
 create or replace function public.lab_create_application(
   p_payload jsonb,
   p_image_paths text[] default '{}'::text[],
@@ -151,9 +145,6 @@ begin
   if nullif(btrim(coalesce(p_payload->>'email', '')), '') is null then
     raise exception 'LAB_INVALID: 이메일 주소를 입력해주세요.';
   end if;
-  if nullif(btrim(coalesce(p_payload->>'filmingAvailability', '')), '') is null then
-    raise exception 'LAB_INVALID: 촬영 참여 가능 여부를 선택해주세요.';
-  end if;
   -- 인스타그램 아이디 필수는 트리거 lab_applications_require_instagram 이, 형식은 CHECK 가 검사한다.
 
   v_no := 'LAB-' || to_char(now() at time zone 'Asia/Seoul', 'YYMMDD') || '-' || lpad(nextval('public.lab_application_no_seq')::text, 5, '0');
@@ -161,14 +152,13 @@ begin
   begin
     insert into public.lab_applications (
       application_no, submission_key, user_id, applicant_name, phone, email, instagram_id,
-      filming_availability, ip_hash, user_agent, retention_until
+      ip_hash, user_agent, retention_until
     ) values (
       v_no, v_key, p_user_id,
       btrim(p_payload->>'applicantName'),
       v_phone,
       lower(btrim(p_payload->>'email')),
       nullif(lower(btrim(coalesce(p_payload->>'instagramId', ''))), ''),
-      btrim(p_payload->>'filmingAvailability'),
       p_ip_hash,
       left(p_user_agent, 500),
       now() + interval '1 year'
@@ -203,7 +193,55 @@ revoke all on function public.lab_create_application(jsonb, text[], text, text, 
 grant execute on function public.lab_create_application(jsonb, text[], text, text, uuid) to service_role;
 
 -- ---------------------------------------------------------------------------
--- 4. 관리자 목록 · CSV: 의류 종류가 없는 새 신청도 빈 배열로 (상세는 to_jsonb(row) 라 null 그대로)
+-- 4. 관리자 동의 기록: 현재 버전이 없는 항목(참여 · 촬영 · 홍보)은 마지막 버전 문구로 기록한다
+-- ---------------------------------------------------------------------------
+
+-- 신청자가 연락처로 요청한 동의 철회 · 재동의를 기록한다. 철회는 사유(요청 경로 등)가 필수.
+create or replace function public.admin_record_lab_consent(p_id uuid, p_consent_key text, p_agreed boolean, p_note text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_actor uuid := public._admin_require('lab.manage');
+  v_no text;
+  v_doc public.lab_consent_documents%rowtype;
+  v_note text := nullif(btrim(coalesce(p_note, '')), '');
+begin
+  select application_no into v_no from public.lab_applications where id = p_id for update;
+  if not found then
+    raise exception '신청 정보를 찾을 수 없습니다.';
+  end if;
+  select * into v_doc from public.lab_consent_documents where consent_key = p_consent_key
+  order by is_current desc, effective_at desc, created_at desc limit 1;
+  if not found then
+    raise exception '동의 항목을 찾을 수 없습니다.';
+  end if;
+  if p_agreed is null then
+    raise exception '동의 또는 철회를 선택해주세요.';
+  end if;
+  if v_note is null then
+    raise exception '요청 경로와 내용을 메모로 남겨주세요. (예: 2026-11-21 고객센터 전화 요청)';
+  end if;
+
+  insert into public.lab_consent_records (application_id, consent_key, consent_version, agreed, action, source, recorded_by, note)
+  values (p_id, v_doc.consent_key, v_doc.version, p_agreed, case when p_agreed then 're_agree' else 'withdraw' end, 'admin_recorded', v_actor, v_note);
+
+  perform public._lab_event(p_id, 'consent_recorded', null, null,
+    v_doc.title || ' ' || case when p_agreed then '재동의' else '철회' end || ' · ' || v_note);
+  perform public._admin_log('lab_application.consent', 'lab_application', p_id::text, v_no, null,
+    jsonb_build_object('consent_key', p_consent_key, 'agreed', p_agreed), v_note, '{}'::jsonb);
+
+  return public._lab_consent_state(p_id);
+end;
+$$;
+
+revoke all on function public.admin_record_lab_consent(uuid, text, boolean, text) from public, anon;
+grant execute on function public.admin_record_lab_consent(uuid, text, boolean, text) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 5. 관리자 목록 · CSV: 의류 종류가 없는 새 신청도 빈 배열로 (상세는 to_jsonb(row) 라 null 그대로)
 --    목록의 '전체' 건수가 상태 종류 수로 나오던 문제도 고친다(count(*) → sum(n)).
 -- ---------------------------------------------------------------------------
 

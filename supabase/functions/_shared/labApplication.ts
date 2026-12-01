@@ -4,9 +4,11 @@
  * 순수 TypeScript 라 Edge Function(Deno) · 화면(vite) · vitest 가 모두 import 한다(외부 import 금지).
  * 같은 규칙을 DB 접수 함수(lab_create_application, 최신 정의는 *_brander_lab_simplified_form.sql)가 한 번 더 검사한다.
  *
- * 2026-12-01 간소화: 신청서는 기본 정보(이름 · 연락처 · 이메일 · 인스타그램) + 촬영 참여 가능 여부 + 동의만 받는다.
- * 의류 종류 · 디자인 설명 · 참고 이미지 · 제작 목적 · 추가 생산 의향은 선정 후 개별 상담에서 정한다.
- * 아래 의류 종류 · 사이즈 · 제작 목적 · 추가 생산 의향 선택지는 그 이전 신청을 관리자 화면에서 보여주기 위해서만 남겨 둔다.
+ * 2026-12-01 간소화: 신청서는 기본 정보(이름 · 연락처 · 이메일 · 인스타그램) + [필수] 개인정보 수집 · 이용 동의만 받는다.
+ * 의류 종류 · 디자인 설명 · 참고 이미지 · 제작 목적 · 추가 생산 의향 · 촬영 관련 사항은 선정 후 개별 상담에서 정하고,
+ * 촬영은 촬영 전 개별 동의서(관리자 화면의 '촬영 세부 동의')로 받는다.
+ * 아래 의류 종류 · 사이즈 · 제작 목적 · 추가 생산 의향 · 촬영 참여 가능 여부 선택지와 LAB_LEGACY_CONSENTS 는
+ * 그 이전 신청을 관리자 화면에서 보여주기 위해서만 남겨 둔다.
  *
  * 동의 문구를 바꿀 때는 이 파일의 문구만 고치지 말고
  *  1) LAB_CONSENT_VERSION 을 새 값으로 올리고
@@ -66,7 +68,7 @@ export const LAB_FUTURE_PRODUCTION = [
 export type LabFutureProduction = (typeof LAB_FUTURE_PRODUCTION)[number]["value"];
 
 /**
- * 촬영 참여 가능 여부 (필수, 하나 선택 — 2026-11-23 이후 신청).
+ * 촬영 참여 가능 여부 (2026-11-23 ~ 2026-11-30 신청서 항목 — 관리자 화면 표시용).
  * '촬영 및 SNS 게시 동의'(선택 동의)와는 별개의 응답이다. 이 값만으로 촬영 동의가 된 것으로 보지 않는다.
  */
 export const LAB_FILMING_AVAILABILITY = [
@@ -158,27 +160,14 @@ export type LabConsentDocument = {
 };
 
 export const LAB_PRIVACY_NOTICE = {
-  items: "(필수) 이름, 휴대폰 번호, 이메일 주소, 인스타그램 아이디, 촬영 참여 가능 여부 / (자동 수집) 신청한 회원 계정 식별값, 신청 일시, 중복·부정 신청 방지를 위한 접속 정보(IP 주소의 암호화 값, 브라우저 정보)",
+  items: "(필수) 이름, 휴대폰 번호, 이메일 주소, 인스타그램 아이디 / (자동 수집) 신청한 회원 계정 식별값, 신청 일시, 중복·부정 신청 방지를 위한 접속 정보(IP 주소의 암호화 값, 브라우저 정보)",
   purpose: "신청 접수 및 신청자 확인, 참여자 선정 및 결과 안내, 의류 디자인 상담 및 제작·촬영 일정 협의를 위한 연락, 중복·부정 신청 방지",
   retention: "접수일로부터 1년간 보관 후 파기합니다. 선정되어 콘텐츠가 게시된 경우 게시 완료일로부터 1년간 보관합니다. 보유 기간이 지나거나 삭제를 요청하시면 지체 없이 파기합니다.",
   refusal: "개인정보 수집·이용 동의를 거부할 권리가 있습니다. 다만 필수 항목에 동의하지 않으시면 신청 접수와 참여자 선정이 불가능합니다.",
 } as const;
 
+/** 현재 신청서가 받는 동의: [필수] 개인정보 수집 및 이용 동의 하나 */
 export const LAB_CONSENT_DOCUMENTS: readonly LabConsentDocument[] = [
-  {
-    key: "participation",
-    version: LAB_CONSENT_VERSION,
-    required: true,
-    title: "프로젝트 참여 및 제작 과정 공개 동의",
-    body: "본인은 브랜더 LAB 무료 샘플 제작 프로젝트의 진행 방식에 대해 안내받았으며, 선정 시 개별 상담을 거쳐 정한 디자인의 제작 과정 및 완성품(의류)이 브랜더의 콘텐츠로 소개될 수 있음에 동의합니다. 본인의 얼굴·음성 등 초상이 담기는 촬영은 이 동의에 포함되지 않으며, 아래 촬영 및 게시 동의와 촬영 전 개별 동의에 따릅니다.",
-  },
-  {
-    key: "filming",
-    version: LAB_CONSENT_VERSION,
-    required: false,
-    title: "인스타그램 릴스 촬영 및 게시 동의",
-    body: "본인은 선정 시 길거리 인터뷰, 의류 제작 과정, 완성품 전달 및 착용 장면 촬영에 참여하고, 촬영된 영상과 음성, 초상 등이 편집되어 BRAND-ER LAB 공식 인스타그램 릴스로 게시되는 것에 동의합니다. 이 동의는 선택 사항으로, 동의하지 않아도 신청과 제작 검토는 가능합니다. 신청서 제출만으로 촬영이 확정되지 않으며, 실제 촬영 전에는 촬영 범위, 게시 매체, 이용 기간, 편집 및 재사용 범위를 구체적으로 안내받고 별도로 동의 여부를 결정합니다.",
-  },
   {
     key: "privacy",
     version: LAB_CONSENT_VERSION,
@@ -186,13 +175,13 @@ export const LAB_CONSENT_DOCUMENTS: readonly LabConsentDocument[] = [
     title: "개인정보 수집 및 이용 동의",
     body: "신청 접수, 참여자 선정 및 연락을 위해 필요한 개인정보의 수집·이용에 동의합니다.",
   },
-  {
-    key: "marketing",
-    version: LAB_CONSENT_VERSION,
-    required: false,
-    title: "추가 콘텐츠 및 홍보 활용 동의",
-    body: "브랜더가 프로젝트 촬영물을 공식 웹사이트, 추가 SNS 콘텐츠 및 홍보 목적으로 활용하는 것에 동의합니다.",
-  },
+];
+
+/** 2026-12-01 이전 신청서가 받던 동의 항목(관리자 화면에서 과거 신청의 동의 이력을 보여줄 때 쓴다). */
+export const LAB_LEGACY_CONSENTS: readonly { key: LabConsentKey; required: boolean; title: string }[] = [
+  { key: "participation", required: true, title: "프로젝트 참여 및 제작 과정 공개 동의" },
+  { key: "filming", required: false, title: "인스타그램 릴스 촬영 및 게시 동의" },
+  { key: "marketing", required: false, title: "추가 콘텐츠 및 홍보 활용 동의" },
 ];
 
 export const LAB_REQUIRED_CONSENT_KEYS = LAB_CONSENT_DOCUMENTS.filter((doc) => doc.required).map((doc) => doc.key);
@@ -252,7 +241,6 @@ export type LabApplicationInput = {
   phone: string;
   email: string;
   instagramId: string;
-  filmingAvailability: string;
 };
 
 export type LabApplicationField = keyof LabApplicationInput;
@@ -262,17 +250,14 @@ export type LabApplicationValue = {
   phone: string;
   email: string;
   instagramId: string;
-  filmingAvailability: LabFilmingAvailability;
 };
 
 export type LabValidationResult =
   | { ok: true; value: LabApplicationValue; errors: Partial<Record<LabApplicationField, string>> }
   | { ok: false; value: null; errors: Partial<Record<LabApplicationField, string>> };
 
-const filmingValues = new Set<string>(LAB_FILMING_AVAILABILITY.map((item) => item.value));
-
 /**
- * 신청서 검사. 정의된 항목만 읽으므로, 이전 화면(캐시된 옛 페이지)이 의류 종류 · 디자인 설명 · 제작 목적 등을 함께 보내도
+ * 신청서 검사. 정의된 항목만 읽으므로, 이전 화면(캐시된 옛 페이지)이 의류 종류 · 디자인 설명 · 제작 목적 · 촬영 참여 여부 등을 함께 보내도
  * 무시하고 통과시킨다(삭제된 항목 때문에 신청이 막히지 않는다).
  */
 export const validateLabApplication = (raw: Partial<Record<string, unknown>>): LabValidationResult => {
@@ -296,10 +281,6 @@ export const validateLabApplication = (raw: Partial<Record<string, unknown>>): L
   if (!instagramText) errors.instagramId = "인스타그램 아이디를 입력해 주세요.";
   else if (!instagramId) errors.instagramId = "인스타그램 아이디에는 영문 · 숫자 · 마침표(.) · 밑줄(_)만 사용할 수 있습니다. (30자 이내)";
 
-  const filmingAvailability = cleanText(raw.filmingAvailability);
-  if (!filmingAvailability) errors.filmingAvailability = "촬영 참여 가능 여부를 선택해주세요.";
-  else if (!filmingValues.has(filmingAvailability)) errors.filmingAvailability = "선택할 수 없는 항목입니다.";
-
   if (Object.keys(errors).length > 0 || !phone || !instagramId) return { ok: false, value: null, errors };
 
   return {
@@ -310,7 +291,6 @@ export const validateLabApplication = (raw: Partial<Record<string, unknown>>): L
       phone,
       email: emailText,
       instagramId,
-      filmingAvailability: filmingAvailability as LabFilmingAvailability,
     },
   };
 };

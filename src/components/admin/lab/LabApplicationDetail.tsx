@@ -16,7 +16,7 @@ import {
 } from "@/services/labAdmin";
 import { LAB_STATUS_TONE } from "./labAdminFormat";
 import {
-  formatLabPhone, LAB_CONSENT_DOCUMENTS, LAB_STATUSES, labFilmingAvailabilityLabel, labFutureProductionLabel, labPurposeLabel, labStatusLabel, labStatusStages, type LabStatus,
+  formatLabPhone, LAB_CONSENT_DOCUMENTS, LAB_LEGACY_CONSENTS, LAB_STATUSES, labFilmingAvailabilityLabel, labFutureProductionLabel, labPurposeLabel, labStatusLabel, labStatusStages, type LabStatus,
 } from "../../../../supabase/functions/_shared/labApplication";
 
 const METHOD_LABEL: Record<LabFilmingAgreement["agreement_method"], string> = {
@@ -218,13 +218,12 @@ export const LabApplicationDetail = ({ applicationId, onClose, onChanged }: Prop
                   { label: "연락처", value: <a className="underline-offset-2 hover:underline" href={`tel:${app.phone}`}>{formatLabPhone(app.phone)}</a> },
                   { label: "이메일", value: app.email ? <a className="underline-offset-2 hover:underline" href={`mailto:${app.email}`}>{app.email}</a> : "-" },
                   { label: "인스타그램", value: app.instagram_id ? <a className="inline-flex items-center gap-1 underline-offset-2 hover:underline" href={`https://www.instagram.com/${app.instagram_id}/`} target="_blank" rel="noreferrer noopener">@{app.instagram_id}<ExternalLink className="h-3 w-3" /></a> : "-" },
-                  { label: "촬영 참여 가능 여부", value: labFilmingAvailabilityLabel(app.filming_availability) || "-" },
                   { label: "회원 여부", value: app.is_member ? "회원 신청" : "비회원 신청" },
                   { label: "보유 기한", value: dateOnly(app.retention_until) },
                 ]} />
                 {!hasLegacy && (
                   <p className="mt-4 rounded-lg bg-stone-50 px-3 py-2 text-xs leading-5 text-stone-500">
-                    간소화된 신청서(2026-12-01~)로 접수되었습니다. 의류 종류 · 디자인 · 제작 방향은 선정 후 개별 상담에서 정하고, 상담 내용은 관리자 메모에 남겨주세요.
+                    간소화된 신청서(2026-12-01~)로 접수되었습니다. 의류 종류 · 디자인 · 제작 방향과 촬영 여부는 선정 후 개별 상담에서 정하고, 상담 내용은 관리자 메모에 남겨주세요. 촬영은 아래 '촬영 세부 동의'를 받은 뒤에만 진행합니다.
                   </p>
                 )}
               </Section>
@@ -235,6 +234,7 @@ export const LabApplicationDetail = ({ applicationId, onClose, onChanged }: Prop
                   { label: "희망 의류 종류", value: labGarmentText(app.garment_types, app.garment_type_other) || "-" },
                   { label: "제작 목적", value: labPurposeLabel(app.purpose) || "-" },
                   { label: "향후 추가 생산 의향", value: labFutureProductionLabel(app.future_production) || "-" },
+                  { label: "촬영 참여 가능 여부", value: labFilmingAvailabilityLabel(app.filming_availability) || "-" },
                   ...(app.size ? [{ label: "희망 사이즈", value: labSizeText(app.size, app.size_other) }] : []),
                 ]} />
                 <p className="mt-4 text-[11px] font-bold text-stone-400">디자인 설명</p>
@@ -261,7 +261,7 @@ export const LabApplicationDetail = ({ applicationId, onClose, onChanged }: Prop
 
               <Section title="동의 현황">
                 <ul className="divide-y divide-stone-100 rounded-xl border border-stone-200">
-                  {LAB_CONSENT_DOCUMENTS.map((doc) => {
+                  {[...LAB_CONSENT_DOCUMENTS, ...LAB_LEGACY_CONSENTS.filter((doc) => data.consents[doc.key])].map((doc) => {
                     const state = data.consents[doc.key];
                     return (
                       <li key={doc.key} className="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5">
@@ -305,7 +305,10 @@ export const LabApplicationDetail = ({ applicationId, onClose, onChanged }: Prop
               ) : undefined}>
                 {!data.consents.filming?.agreed && (
                   <p className="mb-3 rounded-lg bg-amber-50 px-3 py-2 text-[11px] font-semibold leading-5 text-amber-800">
-                    신청자가 [선택] 인스타그램 릴스 촬영 및 게시 동의를 하지 않았습니다{app.filming_availability ? ` (촬영 참여 가능 여부: ${labFilmingAvailabilityLabel(app.filming_availability)})` : ""}. 촬영 전 반드시 개별 동의를 새로 받고, 동의가 없으면 촬영 없이 제작만 진행하세요.
+                    {data.consents.filming
+                      ? `신청자가 [선택] 인스타그램 릴스 촬영 및 게시 동의를 하지 않았습니다${app.filming_availability ? ` (촬영 참여 가능 여부: ${labFilmingAvailabilityLabel(app.filming_availability)})` : ""}.`
+                      : "신청서에서는 촬영 동의를 받지 않습니다."}{" "}
+                    촬영 전 반드시 개별 동의를 받아 기록하고, 동의가 없으면 촬영 없이 제작만 진행하세요.
                   </p>
                 )}
                 <p className="mb-3 text-[11px] leading-5 text-stone-500">실제 촬영 전 신청자에게 촬영 범위 · 게시 매체 · 이용 기간 · 편집 및 재사용 범위를 안내하고 받은 동의를 기록합니다. 동의서 원본은 별도로 보관하고 보관 위치를 남겨주세요.</p>

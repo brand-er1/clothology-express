@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildLabCsv, type LabExportRow } from "./lab-export";
+import { buildLabCsv, labHasLegacyDetails, type LabExportRow } from "./lab-export";
 import { hasPermission, ROLE_PERMISSIONS } from "./admin/permissions";
-import { LAB_CONSENT_DOCUMENTS, LAB_CONSENT_VERSION, labStatusStages, validateLabApplication } from "../../supabase/functions/_shared/labApplication";
+import { LAB_CONSENT_DOCUMENTS, LAB_CONSENT_VERSION, LAB_PRIVACY_NOTICE, labStatusStages, validateLabApplication } from "../../supabase/functions/_shared/labApplication";
 
 // 화면에 보이는 동의 문구와 DB(lab_consent_documents)에 저장되는 문구가 같아야 동의 이력이 유효하다.
 const migrationsDir = resolve(__dirname, "../../supabase/migrations");
@@ -101,23 +101,49 @@ describe("buildLabCsv", () => {
     expect(legacy).not.toContain("null");
   });
 
+  it("exports a simplified application (no garment / design / images) with blank legacy columns", () => {
+    const simple = buildLabCsv([{
+      ...row, applicant_name: "홍길동", garment_types: null, garment_type_other: null, size: null, size_other: null, design_description: null,
+      purpose: null, future_production: null, image_count: 0, admin_memo: null,
+    }]);
+    expect(simple).not.toContain("null");
+    expect(simple).not.toContain("undefined");
+    const [, simpleLine] = simple.replace(/^\uFEFF/, "").split("\r\n");
+    expect(simpleLine).toContain("홍길동,010-1234-5678,,gil.dong,,,,,,,촬영 범위 안내 후 결정,,");
+    expect(labHasLegacyDetails({ garment_types: null, design_description: null, image_paths: [] })).toBe(false);
+    expect(labHasLegacyDetails(row)).toBe(true);
+  });
+
   it("keeps multi-line descriptions inside one quoted cell", () => {
     expect(csv).toContain('"검은색 후드티, ""큰"" 그래픽\n앞면 자수"');
   });
 });
 
-describe("BRAND-ER LAB form rules (v2)", () => {
-  const base = {
-    applicantName: "홍길동", phone: "010-1234-5678", email: "a@b.co", instagramId: "gil.dong", garmentTypes: ["hoodie"], garmentTypeOther: "",
-    designDescription: "검은색 오버핏 후드티에 등판 그래픽", size: "", sizeOther: "", purpose: "personal", reason: "", futureProduction: "",
-    filmingAvailability: "unavailable",
-  };
+describe("BRAND-ER LAB form rules (simplified 2026-12-01)", () => {
+  const base = { applicantName: "홍길동", phone: "010-1234-5678", email: "a@b.co", instagramId: "gil.dong", filmingAvailability: "unavailable" };
 
-  it("requires email, instagram and purpose, keeps size / future production optional", () => {
-    expect(validateLabApplication(base).ok).toBe(true);
-    const missing = validateLabApplication({ ...base, email: "", instagramId: "", purpose: "" });
+  it("accepts an application with only basic info, instagram and filming availability (no garment / design / image / purpose)", () => {
+    const result = validateLabApplication(base);
+    expect(result.ok).toBe(true);
+    expect(result.ok && result.value).toEqual({ applicantName: "홍길동", phone: "01012345678", email: "a@b.co", instagramId: "gil.dong", filmingAvailability: "unavailable" });
+  });
+
+  it("ignores removed fields sent by an old cached page instead of blocking the application", () => {
+    const legacy = { ...base, garmentTypes: [], designDescription: "", purpose: "", reason: "", futureProduction: "", size: "", sizeOther: "" };
+    const result = validateLabApplication(legacy);
+    expect(result.ok).toBe(true);
+    expect(result.ok && Object.keys(result.value).sort()).toEqual(["applicantName", "email", "filmingAvailability", "instagramId", "phone"]);
+  });
+
+  it("requires name, phone, email, instagram and filming availability", () => {
+    const missing = validateLabApplication({});
     expect(missing.ok).toBe(false);
-    expect(Object.keys(missing.errors).sort()).toEqual(["email", "instagramId", "purpose"]);
+    expect(Object.keys(missing.errors).sort()).toEqual(["applicantName", "email", "filmingAvailability", "instagramId", "phone"]);
+  });
+
+  it("the privacy notice no longer lists removed items", () => {
+    for (const removed of ["의류 종류", "디자인 참고 이미지", "제작 목적", "추가 생산 의향"]) expect(LAB_PRIVACY_NOTICE.items).not.toContain(removed);
+    expect(LAB_PRIVACY_NOTICE.items).toContain("(필수) 이름, 휴대폰 번호, 이메일 주소, 인스타그램 아이디, 촬영 참여 가능 여부");
   });
 
   it("blocks a missing or blank instagram id with the required message", () => {

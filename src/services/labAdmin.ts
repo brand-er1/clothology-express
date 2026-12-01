@@ -15,12 +15,12 @@ export type LabListRow = {
   phone: string;
   email: string | null;
   instagram_id: string | null;
-  garment_types: string[];
+  /** 아래 의류 · 디자인 · 제작 목적 · 이미지 항목은 2026-12-01 이전 신청서에만 있다(간소화 이후 신청은 비어 있음) */
+  garment_types: string[] | null;
   garment_type_other: string | null;
   size: string | null;
   size_other: string | null;
-  design_description: string;
-  /** 2026-11-22 이전 신청은 없을 수 있다 */
+  design_description: string | null;
   purpose: string | null;
   future_production: string | null;
   /** 촬영 참여 가능 여부(2026-11-23 이후 신청). 촬영 · 게시 동의와는 별개 */

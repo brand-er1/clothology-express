@@ -9,7 +9,7 @@ export type LabConsentState = Record<LabConsentKey, boolean>;
 
 export const emptyLabConsents = (): LabConsentState => ({ participation: false, filming: false, privacy: false, marketing: false });
 
-const Box = ({ checked, id, onChange, label, disabled }: { checked: boolean; id: string; onChange: (next: boolean) => void; label: string; disabled?: boolean }) => (
+const Box = ({ checked, id, onChange, label, disabled, invalid }: { checked: boolean; id: string; onChange: (next: boolean) => void; label: string; disabled?: boolean; invalid?: boolean }) => (
   <span className="relative mt-0.5 flex h-6 w-6 shrink-0">
     <input
       id={id}
@@ -19,6 +19,7 @@ const Box = ({ checked, id, onChange, label, disabled }: { checked: boolean; id:
       onChange={(event) => onChange(event.target.checked)}
       className="peer absolute inset-0 h-6 w-6 cursor-pointer appearance-none rounded-[2px] border border-black/30 bg-white transition checked:border-brand checked:bg-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed"
       aria-label={label}
+      aria-invalid={invalid || undefined}
     />
     <Check className="pointer-events-none absolute inset-0 m-auto h-4 w-4 text-white opacity-0 peer-checked:opacity-100" strokeWidth={3} />
   </span>
@@ -76,7 +77,7 @@ export const LabConsentPanel = ({ value, onChange, disabled, showErrors }: Props
     return (
       <li key={doc.key} className="py-4">
         <div className="flex items-start gap-3">
-          <Box id={id} checked={value[doc.key]} onChange={(next) => onChange({ ...value, [doc.key]: next })} label={`${doc.required ? "[필수]" : "[선택]"} ${doc.title}`} disabled={disabled} />
+          <Box id={id} checked={value[doc.key]} onChange={(next) => onChange({ ...value, [doc.key]: next })} label={`${doc.required ? "[필수]" : "[선택]"} ${doc.title}`} disabled={disabled} invalid={missing} />
           <div className="min-w-0 flex-1">
             <label htmlFor={id} className="cursor-pointer text-[14.5px] font-semibold leading-6 text-[#211b1c]">
               <span className={cn("mr-1.5", doc.required ? "text-brand" : "text-stone-500")}>{doc.required ? "[필수]" : "[선택]"}</span>

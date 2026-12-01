@@ -12,11 +12,11 @@ export type LabExportRow = {
   phone: string;
   email: string | null;
   instagram_id: string | null;
-  garment_types: string[];
+  garment_types: string[] | null;
   garment_type_other: string | null;
   size: string | null;
   size_other: string | null;
-  design_description: string;
+  design_description: string | null;
   reason: string | null;
   purpose?: string | null;
   future_production?: string | null;
@@ -27,10 +27,15 @@ export type LabExportRow = {
   consents: LabConsentSnapshot;
 };
 
-export const labGarmentText = (types: string[], other: string | null) =>
-  types.map((type) => (type === "other" && other ? `기타(${other})` : labGarmentLabel(type))).join(", ");
+export const labGarmentText = (types: string[] | null | undefined, other: string | null) =>
+  (types ?? []).map((type) => (type === "other" && other ? `기타(${other})` : labGarmentLabel(type))).join(", ");
 
 export const labSizeText = (size: string | null, other: string | null) => (!size ? "-" : size === "OTHER" ? `기타(${other ?? ""})` : size);
+
+/** 2026-12-01 간소화 이전 신청서에서 받던 의류 · 디자인 · 제작 목적 · 이미지 정보가 있는지 */
+export const labHasLegacyDetails = (row: {
+  garment_types: string[] | null; design_description: string | null; purpose?: string | null; future_production?: string | null; image_paths?: string[]; image_count?: number;
+}) => Boolean(row.garment_types?.length || row.design_description || row.purpose || row.future_production || row.image_paths?.length || row.image_count);
 
 const consentText = (consents: LabConsentSnapshot, key: string) => {
   const entry = consents[key];
@@ -67,13 +72,13 @@ export const buildLabCsv = (rows: LabExportRow[]) => {
     row.email ?? "",
     row.instagram_id ?? "",
     labGarmentText(row.garment_types, row.garment_type_other),
-    labSizeText(row.size, row.size_other),
-    row.design_description,
+    row.size ? labSizeText(row.size, row.size_other) : "",
+    row.design_description ?? "",
     labPurposeLabel(row.purpose),
     row.reason ?? "",
     labFutureProductionLabel(row.future_production),
     labFilmingAvailabilityLabel(row.filming_availability),
-    row.image_count,
+    row.image_count || "",
     consentText(row.consents, "participation"),
     consentText(row.consents, "filming"),
     consentText(row.consents, "privacy"),

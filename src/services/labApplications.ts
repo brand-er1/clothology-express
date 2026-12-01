@@ -21,17 +21,14 @@ export async function submitLabApplication(params: {
   submissionKey: string;
   input: LabApplicationInput;
   consents: Record<LabConsentKey, boolean>;
-  images: File[];
 }): Promise<LabSubmitResult> {
-  const form = new FormData();
-  form.append("payload", JSON.stringify({
+  const body = {
     ...params.input,
     submissionKey: params.submissionKey,
     consents: LAB_CONSENT_DOCUMENTS.map((doc) => ({ key: doc.key, version: doc.version, agreed: Boolean(params.consents[doc.key]) })),
-  }));
-  params.images.forEach((file) => form.append("images", file, file.name));
+  };
 
-  const { data, error } = await supabase.functions.invoke("submit-lab-application", { body: form });
+  const { data, error } = await supabase.functions.invoke("submit-lab-application", { body });
 
   if (error) {
     if (error instanceof FunctionsHttpError) {
@@ -47,37 +44,4 @@ export async function submitLabApplication(params: {
   const result = data as { ok?: boolean; applicationNo?: string; createdAt?: string; duplicate?: boolean } | null;
   if (!result?.ok || !result.applicationNo) throw new LabSubmitError("신청 결과를 확인하지 못했습니다. 잠시 후 다시 시도해주세요.", "UNKNOWN");
   return { applicationNo: result.applicationNo, createdAt: result.createdAt ?? new Date().toISOString(), duplicate: Boolean(result.duplicate) };
-}
-
-const MAX_EDGE = 2560;
-const REENCODE_BYTES = 2.5 * 1024 * 1024;
-
-/**
- * 업로드 전 사진 정리: JPG · WEBP 는 촬영 위치(GPS) 등 메타데이터를 지우기 위해 다시 저장하고, 긴 변 2560px 로 줄인다.
- * PNG 는 크거나(2.5MB 초과) 너무 크면만 JPG 로 바꾼다. 변환에 실패하면 원본을 그대로 보낸다(서버가 다시 검사한다).
- */
-export async function prepareLabImage(file: File): Promise<File> {
-  const isPng = file.type === "image/png" || /\.png$/i.test(file.name);
-  if (typeof createImageBitmap !== "function") return file;
-  try {
-    const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
-    const scale = Math.min(1, MAX_EDGE / Math.max(bitmap.width, bitmap.height));
-    if (isPng && scale === 1 && file.size <= REENCODE_BYTES) { bitmap.close(); return file; }
-    const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(bitmap.width * scale));
-    canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-    const context = canvas.getContext("2d");
-    if (!context) { bitmap.close(); return file; }
-    context.fillStyle = "#ffffff";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.9));
-    if (!blob || blob.size === 0) return file;
-    if (blob.size >= file.size && scale === 1 && !/jpe?g|webp/i.test(file.type)) return file;
-    const base = file.name.replace(/\.[^.]+$/, "") || "reference";
-    return new File([blob], `${base}.jpg`, { type: "image/jpeg", lastModified: Date.now() });
-  } catch {
-    return file;
-  }
 }

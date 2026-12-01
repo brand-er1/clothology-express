@@ -2,7 +2,13 @@
  * BRAND-ER LAB 무료 의류 제작 신청 — 입력 규칙 · 선택지 · 동의 문구의 단일 기준.
  *
  * 순수 TypeScript 라 Edge Function(Deno) · 화면(vite) · vitest 가 모두 import 한다(외부 import 금지).
- * 같은 규칙을 DB 제약(supabase/migrations/*_brander_lab_applications.sql)이 한 번 더 검사한다.
+ * 같은 규칙을 DB 접수 함수(lab_create_application, 최신 정의는 *_brander_lab_simplified_form.sql)가 한 번 더 검사한다.
+ *
+ * 2026-12-01 간소화: 신청서는 기본 정보(이름 · 연락처 · 이메일 · 인스타그램) + [필수] 개인정보 수집 · 이용 동의만 받는다.
+ * 의류 종류 · 디자인 설명 · 참고 이미지 · 제작 목적 · 추가 생산 의향 · 촬영 관련 사항은 선정 후 개별 상담에서 정하고,
+ * 촬영은 촬영 전 개별 동의서(관리자 화면의 '촬영 세부 동의')로 받는다.
+ * 아래 의류 종류 · 사이즈 · 제작 목적 · 추가 생산 의향 · 촬영 참여 가능 여부 선택지와 LAB_LEGACY_CONSENTS 는
+ * 그 이전 신청을 관리자 화면에서 보여주기 위해서만 남겨 둔다.
  *
  * 동의 문구를 바꿀 때는 이 파일의 문구만 고치지 말고
  *  1) LAB_CONSENT_VERSION 을 새 값으로 올리고
@@ -40,7 +46,7 @@ export const LAB_SIZES = [
 
 export type LabSize = (typeof LAB_SIZES)[number]["value"];
 
-/** 제작 목적 (필수, 하나 선택) */
+/** 제작 목적 (2026-12-01 이전 신청서 항목 — 관리자 화면 표시용) */
 export const LAB_PURPOSES = [
   { value: "personal", label: "개인 소장" },
   { value: "gift", label: "선물" },
@@ -52,7 +58,7 @@ export const LAB_PURPOSES = [
 
 export type LabPurpose = (typeof LAB_PURPOSES)[number]["value"];
 
-/** 향후 추가 생산 의향 (선택) */
+/** 향후 추가 생산 의향 (2026-12-01 이전 신청서 항목 — 관리자 화면 표시용) */
 export const LAB_FUTURE_PRODUCTION = [
   { value: "yes", label: "추가 생산 의향 있음" },
   { value: "considering", label: "샘플을 보고 결정" },
@@ -62,7 +68,7 @@ export const LAB_FUTURE_PRODUCTION = [
 export type LabFutureProduction = (typeof LAB_FUTURE_PRODUCTION)[number]["value"];
 
 /**
- * 촬영 참여 가능 여부 (필수, 하나 선택 — 2026-11-23 이후 신청).
+ * 촬영 참여 가능 여부 (2026-11-23 ~ 2026-11-30 신청서 항목 — 관리자 화면 표시용).
  * '촬영 및 SNS 게시 동의'(선택 동의)와는 별개의 응답이다. 이 값만으로 촬영 동의가 된 것으로 보지 않는다.
  */
 export const LAB_FILMING_AVAILABILITY = [
@@ -122,23 +128,7 @@ export const LAB_LIMITS = {
   nameMax: 30,
   emailMax: 254,
   instagramMax: 30,
-  garmentOtherMax: 50,
-  designMin: 10,
-  designMax: 2000,
-  sizeOtherMax: 50,
-  reasonMax: 1000,
-  purposeOtherMin: 2,
-  maxImages: 5,
-  maxImageBytes: 10 * 1024 * 1024,
 } as const;
-
-export const LAB_IMAGE_MIME_TYPES = ["image/jpeg", "image/png", "image/webp"] as const;
-export type LabImageMimeType = (typeof LAB_IMAGE_MIME_TYPES)[number];
-export const LAB_IMAGE_EXTENSION: Record<LabImageMimeType, string> = {
-  "image/jpeg": "jpg",
-  "image/png": "png",
-  "image/webp": "webp",
-};
 
 /** 개인정보 보유 기간(일). 선정되어 콘텐츠가 게시되면 게시 완료일부터 같은 기간으로 연장한다. */
 export const LAB_RETENTION_DAYS = 365;
@@ -157,7 +147,7 @@ export const LAB_CONTACT = {
 // 동의 문구 (버전 관리)
 // ---------------------------------------------------------------------------
 
-export const LAB_CONSENT_VERSION = "2026-11-23.v1";
+export const LAB_CONSENT_VERSION = "2026-12-01.v1";
 
 export type LabConsentKey = "participation" | "filming" | "privacy" | "marketing";
 
@@ -170,27 +160,14 @@ export type LabConsentDocument = {
 };
 
 export const LAB_PRIVACY_NOTICE = {
-  items: "(필수) 이름, 휴대폰 번호, 이메일 주소, 제작하고 싶은 의류 종류·설명, 제작 목적, 촬영 참여 가능 여부 / (선택) 인스타그램 아이디, 디자인 참고 이미지, 제작 목적 상세, 향후 추가 생산 의향 / (자동 수집) 신청한 회원 계정 식별값, 신청 일시, 중복·부정 신청 방지를 위한 접속 정보(IP 주소의 암호화 값, 브라우저 정보)",
-  purpose: "신청 접수 및 신청자 확인, 참여자 선정 및 결과 안내, 제작·촬영 일정 협의를 위한 연락, 중복·부정 신청 방지",
+  items: "(필수) 이름, 휴대폰 번호, 이메일 주소, 인스타그램 아이디 / (자동 수집) 신청한 회원 계정 식별값, 신청 일시, 중복·부정 신청 방지를 위한 접속 정보(IP 주소의 암호화 값, 브라우저 정보)",
+  purpose: "신청 접수 및 신청자 확인, 참여자 선정 및 결과 안내, 의류 디자인 상담 및 제작·촬영 일정 협의를 위한 연락, 중복·부정 신청 방지",
   retention: "접수일로부터 1년간 보관 후 파기합니다. 선정되어 콘텐츠가 게시된 경우 게시 완료일로부터 1년간 보관합니다. 보유 기간이 지나거나 삭제를 요청하시면 지체 없이 파기합니다.",
   refusal: "개인정보 수집·이용 동의를 거부할 권리가 있습니다. 다만 필수 항목에 동의하지 않으시면 신청 접수와 참여자 선정이 불가능합니다.",
 } as const;
 
+/** 현재 신청서가 받는 동의: [필수] 개인정보 수집 및 이용 동의 하나 */
 export const LAB_CONSENT_DOCUMENTS: readonly LabConsentDocument[] = [
-  {
-    key: "participation",
-    version: LAB_CONSENT_VERSION,
-    required: true,
-    title: "프로젝트 참여 및 제작 과정 공개 동의",
-    body: "본인은 브랜더 LAB 무료 샘플 제작 프로젝트의 진행 방식에 대해 안내받았으며, 선정 시 신청한 디자인의 제작 과정 및 완성품(의류)이 브랜더의 콘텐츠로 소개될 수 있음에 동의합니다. 본인의 얼굴·음성 등 초상이 담기는 촬영은 이 동의에 포함되지 않으며, 아래 촬영 및 게시 동의와 촬영 전 개별 동의에 따릅니다.",
-  },
-  {
-    key: "filming",
-    version: LAB_CONSENT_VERSION,
-    required: false,
-    title: "인스타그램 릴스 촬영 및 게시 동의",
-    body: "본인은 선정 시 길거리 인터뷰, 의류 제작 과정, 완성품 전달 및 착용 장면 촬영에 참여하고, 촬영된 영상과 음성, 초상 등이 편집되어 BRAND-ER LAB 공식 인스타그램 릴스로 게시되는 것에 동의합니다. 이 동의는 선택 사항으로, 동의하지 않아도 신청과 제작 검토는 가능합니다. 신청서 제출만으로 촬영이 확정되지 않으며, 실제 촬영 전에는 촬영 범위, 게시 매체, 이용 기간, 편집 및 재사용 범위를 구체적으로 안내받고 별도로 동의 여부를 결정합니다.",
-  },
   {
     key: "privacy",
     version: LAB_CONSENT_VERSION,
@@ -198,13 +175,13 @@ export const LAB_CONSENT_DOCUMENTS: readonly LabConsentDocument[] = [
     title: "개인정보 수집 및 이용 동의",
     body: "신청 접수, 참여자 선정 및 연락을 위해 필요한 개인정보의 수집·이용에 동의합니다.",
   },
-  {
-    key: "marketing",
-    version: LAB_CONSENT_VERSION,
-    required: false,
-    title: "추가 콘텐츠 및 홍보 활용 동의",
-    body: "브랜더가 프로젝트 촬영물을 공식 웹사이트, 추가 SNS 콘텐츠 및 홍보 목적으로 활용하는 것에 동의합니다.",
-  },
+];
+
+/** 2026-12-01 이전 신청서가 받던 동의 항목(관리자 화면에서 과거 신청의 동의 이력을 보여줄 때 쓴다). */
+export const LAB_LEGACY_CONSENTS: readonly { key: LabConsentKey; required: boolean; title: string }[] = [
+  { key: "participation", required: true, title: "프로젝트 참여 및 제작 과정 공개 동의" },
+  { key: "filming", required: false, title: "인스타그램 릴스 촬영 및 게시 동의" },
+  { key: "marketing", required: false, title: "추가 콘텐츠 및 홍보 활용 동의" },
 ];
 
 export const LAB_REQUIRED_CONSENT_KEYS = LAB_CONSENT_DOCUMENTS.filter((doc) => doc.required).map((doc) => doc.key);
@@ -258,20 +235,12 @@ const charLength = (value: string) => Array.from(value).length;
 // 검증
 // ---------------------------------------------------------------------------
 
+/** 신청서 입력값 (2026-12-01 간소화 이후) */
 export type LabApplicationInput = {
   applicantName: string;
   phone: string;
   email: string;
   instagramId: string;
-  garmentTypes: string[];
-  garmentTypeOther: string;
-  designDescription: string;
-  size: string;
-  sizeOther: string;
-  purpose: string;
-  reason: string;
-  futureProduction: string;
-  filmingAvailability: string;
 };
 
 export type LabApplicationField = keyof LabApplicationInput;
@@ -281,28 +250,17 @@ export type LabApplicationValue = {
   phone: string;
   email: string;
   instagramId: string;
-  garmentTypes: LabGarmentType[];
-  garmentTypeOther: string | null;
-  designDescription: string;
-  size: LabSize | null;
-  sizeOther: string | null;
-  purpose: LabPurpose;
-  reason: string | null;
-  futureProduction: LabFutureProduction | null;
-  filmingAvailability: LabFilmingAvailability;
 };
 
 export type LabValidationResult =
   | { ok: true; value: LabApplicationValue; errors: Partial<Record<LabApplicationField, string>> }
   | { ok: false; value: null; errors: Partial<Record<LabApplicationField, string>> };
 
-const garmentValues = new Set<string>(LAB_GARMENT_TYPES.map((item) => item.value));
-const sizeValues = new Set<string>(LAB_SIZES.map((item) => item.value));
-const purposeValues = new Set<string>(LAB_PURPOSES.map((item) => item.value));
-const futureValues = new Set<string>(LAB_FUTURE_PRODUCTION.map((item) => item.value));
-const filmingValues = new Set<string>(LAB_FILMING_AVAILABILITY.map((item) => item.value));
-
-export const validateLabApplication = (raw: Partial<Record<LabApplicationField, unknown>>): LabValidationResult => {
+/**
+ * 신청서 검사. 정의된 항목만 읽으므로, 이전 화면(캐시된 옛 페이지)이 의류 종류 · 디자인 설명 · 제작 목적 · 촬영 참여 여부 등을 함께 보내도
+ * 무시하고 통과시킨다(삭제된 항목 때문에 신청이 막히지 않는다).
+ */
+export const validateLabApplication = (raw: Partial<Record<string, unknown>>): LabValidationResult => {
   const errors: Partial<Record<LabApplicationField, string>> = {};
 
   const applicantName = cleanText(raw.applicantName).replace(/\s+/g, " ");
@@ -323,45 +281,7 @@ export const validateLabApplication = (raw: Partial<Record<LabApplicationField, 
   if (!instagramText) errors.instagramId = "인스타그램 아이디를 입력해 주세요.";
   else if (!instagramId) errors.instagramId = "인스타그램 아이디에는 영문 · 숫자 · 마침표(.) · 밑줄(_)만 사용할 수 있습니다. (30자 이내)";
 
-  const garmentTypes = Array.from(new Set(Array.isArray(raw.garmentTypes) ? raw.garmentTypes.filter((v): v is string => typeof v === "string") : []));
-  const garmentTypeOther = cleanText(raw.garmentTypeOther);
-  if (garmentTypes.length === 0) errors.garmentTypes = "제작하고 싶은 옷의 종류를 하나 이상 선택해주세요.";
-  else if (garmentTypes.some((value) => !garmentValues.has(value))) errors.garmentTypes = "선택할 수 없는 의류 종류가 포함되어 있습니다.";
-  if (garmentTypes.includes("other")) {
-    if (!garmentTypeOther) errors.garmentTypeOther = "기타 의류 종류를 입력해주세요.";
-    else if (charLength(garmentTypeOther) > LAB_LIMITS.garmentOtherMax) errors.garmentTypeOther = `${LAB_LIMITS.garmentOtherMax}자 이내로 입력해주세요.`;
-  }
-
-  const designDescription = cleanText(raw.designDescription);
-  if (!designDescription) errors.designDescription = "원하는 디자인을 설명해주세요.";
-  else if (charLength(designDescription) < LAB_LIMITS.designMin) errors.designDescription = `조금 더 자세히 적어주세요. (${LAB_LIMITS.designMin}자 이상)`;
-  else if (charLength(designDescription) > LAB_LIMITS.designMax) errors.designDescription = `${LAB_LIMITS.designMax.toLocaleString("ko-KR")}자 이내로 입력해주세요.`;
-
-  const size = cleanText(raw.size);
-  const sizeOther = cleanText(raw.sizeOther);
-  // 희망 사이즈는 선택 항목이다(선정 후 개별 확인). 보낸 경우에만 검사한다.
-  if (size && !sizeValues.has(size)) errors.size = "선택할 수 없는 사이즈입니다.";
-  if (size === "OTHER") {
-    if (!sizeOther) errors.sizeOther = "희망 사이즈를 직접 입력해주세요.";
-    else if (charLength(sizeOther) > LAB_LIMITS.sizeOtherMax) errors.sizeOther = `${LAB_LIMITS.sizeOtherMax}자 이내로 입력해주세요.`;
-  }
-
-  const purpose = cleanText(raw.purpose);
-  if (!purpose) errors.purpose = "제작 목적을 선택해주세요.";
-  else if (!purposeValues.has(purpose)) errors.purpose = "선택할 수 없는 제작 목적입니다.";
-
-  const reason = cleanText(raw.reason);
-  if (charLength(reason) > LAB_LIMITS.reasonMax) errors.reason = `${LAB_LIMITS.reasonMax.toLocaleString("ko-KR")}자 이내로 입력해주세요.`;
-  else if (purpose === "other" && charLength(reason) < LAB_LIMITS.purposeOtherMin) errors.reason = "기타 제작 목적을 간단히 적어주세요.";
-
-  const futureProduction = cleanText(raw.futureProduction);
-  if (futureProduction && !futureValues.has(futureProduction)) errors.futureProduction = "선택할 수 없는 항목입니다.";
-
-  const filmingAvailability = cleanText(raw.filmingAvailability);
-  if (!filmingAvailability) errors.filmingAvailability = "촬영 참여 가능 여부를 선택해주세요.";
-  else if (!filmingValues.has(filmingAvailability)) errors.filmingAvailability = "선택할 수 없는 항목입니다.";
-
-  if (Object.keys(errors).length > 0 || !phone) return { ok: false, value: null, errors };
+  if (Object.keys(errors).length > 0 || !phone || !instagramId) return { ok: false, value: null, errors };
 
   return {
     ok: true,
@@ -370,16 +290,7 @@ export const validateLabApplication = (raw: Partial<Record<LabApplicationField, 
       applicantName,
       phone,
       email: emailText,
-      instagramId: instagramId as string,
-      garmentTypes: garmentTypes as LabGarmentType[],
-      garmentTypeOther: garmentTypes.includes("other") ? garmentTypeOther : null,
-      designDescription,
-      size: size ? (size as LabSize) : null,
-      sizeOther: size === "OTHER" ? sizeOther : null,
-      purpose: purpose as LabPurpose,
-      reason: reason || null,
-      futureProduction: futureProduction ? (futureProduction as LabFutureProduction) : null,
-      filmingAvailability: filmingAvailability as LabFilmingAvailability,
+      instagramId,
     },
   };
 };
@@ -407,32 +318,4 @@ export const validateLabConsents = (raw: unknown): { ok: true; value: LabConsent
     if (doc.required && !submitted.agreed) return { ok: false, error: `[필수] ${doc.title}에 동의해주세요.` };
   }
   return { ok: true, value: LAB_CONSENT_DOCUMENTS.map((doc) => byKey.get(doc.key)!) };
-};
-
-// ---------------------------------------------------------------------------
-// 이미지
-// ---------------------------------------------------------------------------
-
-/** 파일 앞부분(매직 넘버)으로 실제 형식을 판별한다. 확장자 · Content-Type 은 믿지 않는다. */
-export const detectLabImageType = (bytes: Uint8Array): LabImageMimeType | null => {
-  if (bytes.length >= 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
-  if (
-    bytes.length >= 8 && bytes[0] === 0x89 && bytes[1] === 0x50 && bytes[2] === 0x4e && bytes[3] === 0x47
-    && bytes[4] === 0x0d && bytes[5] === 0x0a && bytes[6] === 0x1a && bytes[7] === 0x0a
-  ) return "image/png";
-  if (
-    bytes.length >= 12 && bytes[0] === 0x52 && bytes[1] === 0x49 && bytes[2] === 0x46 && bytes[3] === 0x46
-    && bytes[8] === 0x57 && bytes[9] === 0x45 && bytes[10] === 0x42 && bytes[11] === 0x50
-  ) return "image/webp";
-  return null;
-};
-
-/** 브라우저에서 고른 파일의 1차 검사(서버가 내용으로 다시 검사한다). 문제가 없으면 null. */
-export const checkLabImageFile = (file: { name: string; size: number; type: string }): string | null => {
-  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
-  const typeOk = (LAB_IMAGE_MIME_TYPES as readonly string[]).includes(file.type) || ["jpg", "jpeg", "png", "webp"].includes(extension);
-  if (!typeOk) return `${file.name}: JPG · PNG · WEBP 이미지만 올릴 수 있습니다.`;
-  if (file.size <= 0) return `${file.name}: 빈 파일입니다.`;
-  if (file.size > LAB_LIMITS.maxImageBytes) return `${file.name}: 이미지당 10MB 이하만 올릴 수 있습니다.`;
-  return null;
 };

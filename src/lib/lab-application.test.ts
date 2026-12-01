@@ -1,9 +1,9 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
-import { buildLabCsv, type LabExportRow } from "./lab-export";
+import { buildLabCsv, labHasLegacyDetails, type LabExportRow } from "./lab-export";
 import { hasPermission, ROLE_PERMISSIONS } from "./admin/permissions";
-import { LAB_CONSENT_DOCUMENTS, LAB_CONSENT_VERSION, labStatusStages, validateLabApplication } from "../../supabase/functions/_shared/labApplication";
+import { LAB_CONSENT_DOCUMENTS, LAB_CONSENT_VERSION, LAB_PRIVACY_NOTICE, labStatusStages, validateLabApplication } from "../../supabase/functions/_shared/labApplication";
 
 // 화면에 보이는 동의 문구와 DB(lab_consent_documents)에 저장되는 문구가 같아야 동의 이력이 유효하다.
 const migrationsDir = resolve(__dirname, "../../supabase/migrations");
@@ -20,10 +20,15 @@ describe("BRAND-ER LAB consent documents", () => {
     expect(consentSql).toContain(row);
   });
 
-  it("all documents share the current version; filming and marketing are optional, separate from privacy", () => {
-    expect(new Set(LAB_CONSENT_DOCUMENTS.map((doc) => doc.version))).toEqual(new Set([LAB_CONSENT_VERSION]));
-    expect(LAB_CONSENT_DOCUMENTS.filter((doc) => !doc.required).map((doc) => doc.key)).toEqual(["filming", "marketing"]);
-    expect(LAB_CONSENT_DOCUMENTS.filter((doc) => doc.required).map((doc) => doc.key)).toEqual(["participation", "privacy"]);
+  it("the application form only asks for the required privacy consent", () => {
+    expect(LAB_CONSENT_DOCUMENTS.map((doc) => [doc.key, doc.version, doc.required])).toEqual([["privacy", LAB_CONSENT_VERSION, true]]);
+  });
+
+  it("the newest lab migration seeds only the privacy consent as current", () => {
+    const latest = readdirSync(migrationsDir).filter((file) => file.includes("brander_lab")).sort().pop()!;
+    const sql = readFileSync(resolve(migrationsDir, latest), "utf8");
+    const seeded = sql.slice(sql.indexOf("insert into public.lab_consent_documents"), sql.indexOf("on conflict (consent_key, version)"));
+    expect(seeded.match(/\('(\w+)', '2026-12-01\.v1'/g)).toEqual(["('privacy', '2026-12-01.v1'"]);
   });
 
   it("the newest lab migration demotes older consent versions to keep exactly one current version", () => {
@@ -101,23 +106,50 @@ describe("buildLabCsv", () => {
     expect(legacy).not.toContain("null");
   });
 
+  it("exports a simplified application (no garment / design / images) with blank legacy columns", () => {
+    const simple = buildLabCsv([{
+      ...row, applicant_name: "홍길동", garment_types: null, garment_type_other: null, size: null, size_other: null, design_description: null,
+      purpose: null, future_production: null, filming_availability: null, image_count: 0, admin_memo: null,
+      consents: { privacy: { agreed: true, at: "2026-12-01T01:00:00Z", version: "2026-12-01.v1", action: "initial" } },
+    }]);
+    expect(simple).not.toContain("null");
+    expect(simple).not.toContain("undefined");
+    const [, simpleLine] = simple.replace(/^\uFEFF/, "").split("\r\n");
+    expect(simpleLine).toContain("홍길동,010-1234-5678,,gil.dong,,,,,,,,,기록 없음,기록 없음,동의 2026-12-01 10:00,기록 없음,");
+    expect(labHasLegacyDetails({ garment_types: null, design_description: null, image_paths: [] })).toBe(false);
+    expect(labHasLegacyDetails(row)).toBe(true);
+  });
+
   it("keeps multi-line descriptions inside one quoted cell", () => {
     expect(csv).toContain('"검은색 후드티, ""큰"" 그래픽\n앞면 자수"');
   });
 });
 
-describe("BRAND-ER LAB form rules (v2)", () => {
-  const base = {
-    applicantName: "홍길동", phone: "010-1234-5678", email: "a@b.co", instagramId: "gil.dong", garmentTypes: ["hoodie"], garmentTypeOther: "",
-    designDescription: "검은색 오버핏 후드티에 등판 그래픽", size: "", sizeOther: "", purpose: "personal", reason: "", futureProduction: "",
-    filmingAvailability: "unavailable",
-  };
+describe("BRAND-ER LAB form rules (simplified 2026-12-01)", () => {
+  const base = { applicantName: "홍길동", phone: "010-1234-5678", email: "a@b.co", instagramId: "gil.dong" };
 
-  it("requires email, instagram and purpose, keeps size / future production optional", () => {
-    expect(validateLabApplication(base).ok).toBe(true);
-    const missing = validateLabApplication({ ...base, email: "", instagramId: "", purpose: "" });
+  it("accepts an application with only basic info and instagram (no garment / design / image / purpose / filming)", () => {
+    const result = validateLabApplication(base);
+    expect(result.ok).toBe(true);
+    expect(result.ok && result.value).toEqual({ applicantName: "홍길동", phone: "01012345678", email: "a@b.co", instagramId: "gil.dong" });
+  });
+
+  it("ignores removed fields sent by an old cached page instead of blocking the application", () => {
+    const legacy = { ...base, garmentTypes: [], designDescription: "", purpose: "", reason: "", futureProduction: "", size: "", sizeOther: "", filmingAvailability: "" };
+    const result = validateLabApplication(legacy);
+    expect(result.ok).toBe(true);
+    expect(result.ok && Object.keys(result.value).sort()).toEqual(["applicantName", "email", "instagramId", "phone"]);
+  });
+
+  it("requires name, phone, email and instagram", () => {
+    const missing = validateLabApplication({});
     expect(missing.ok).toBe(false);
-    expect(Object.keys(missing.errors).sort()).toEqual(["email", "instagramId", "purpose"]);
+    expect(Object.keys(missing.errors).sort()).toEqual(["applicantName", "email", "instagramId", "phone"]);
+  });
+
+  it("the privacy notice no longer lists removed items", () => {
+    for (const removed of ["의류 종류", "디자인 참고 이미지", "제작 목적", "추가 생산 의향", "촬영 참여"]) expect(LAB_PRIVACY_NOTICE.items).not.toContain(removed);
+    expect(LAB_PRIVACY_NOTICE.items).toContain("(필수) 이름, 휴대폰 번호, 이메일 주소, 인스타그램 아이디 /");
   });
 
   it("blocks a missing or blank instagram id with the required message", () => {
@@ -140,14 +172,6 @@ describe("BRAND-ER LAB form rules (v2)", () => {
       expect(result.ok).toBe(false);
       expect(result.errors.instagramId).toMatch(/영문 · 숫자 · 마침표\(\.\) · 밑줄\(_\)만/);
     }
-  });
-
-  it("requires a filming availability answer and accepts '촬영 없이 제작만'", () => {
-    const result = validateLabApplication(base);
-    expect(result.ok && result.value.filmingAvailability).toBe("unavailable");
-    const missing = validateLabApplication({ ...base, filmingAvailability: "" });
-    expect(Object.keys(missing.errors)).toEqual(["filmingAvailability"]);
-    expect(validateLabApplication({ ...base, filmingAvailability: "maybe" }).ok).toBe(false);
   });
 
   it("maps a single status onto review / selection / production views", () => {

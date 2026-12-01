@@ -11,7 +11,7 @@ import { useAdminQuery } from "@/components/admin/shell/useAdminQuery";
 import { LabApplicationDetail } from "@/components/admin/lab/LabApplicationDetail";
 import { LAB_STATUS_TONE } from "@/components/admin/lab/labAdminFormat";
 import { dateOnly, dateTime, errorMessage } from "@/lib/admin/format";
-import { buildLabCsv, labGarmentText, type LabConsentSnapshot } from "@/lib/lab-export";
+import { buildLabCsv, labGarmentText, labHasLegacyDetails, type LabConsentSnapshot } from "@/lib/lab-export";
 import { exportFileDate } from "@/lib/order-export";
 import {
   deleteLabApplications, exportLabApplications, listLabApplications, signLabImages, type LabListFilter, type LabListRow,
@@ -25,6 +25,8 @@ const ConsentCell = ({ consents, keys }: { consents: LabConsentSnapshot; keys: s
   const agreed = entries.every((entry) => entry?.agreed);
   const withdrawn = entries.some((entry) => entry?.action === "withdraw" && !entry.agreed);
   const at = entries.map((entry) => entry?.at).filter(Boolean).sort().pop();
+  // 간소화 신청서(2026-12-01~)는 촬영 동의를 받지 않아 기록이 없다.
+  if (entries.every((entry) => !entry)) return <span className="text-xs text-stone-300">-</span>;
   return (
     <div className="whitespace-nowrap text-xs">
       <StatusBadge tone={agreed ? "green" : withdrawn ? "red" : "neutral"}>{agreed ? "동의" : withdrawn ? "철회" : "미동의"}</StatusBadge>
@@ -108,7 +110,7 @@ const LabApplicationsPage = () => {
   return (
     <div>
       <PageHeader eyebrow="BRAND-ER LAB" title="LAB 샘플 신청 관리"
-        description="BRAND-ER LAB 무료 샘플 제작 신청 목록입니다. 일반 제작 문의와 따로 관리됩니다. 상세에서 신청 내용 · 참고 이미지 · 동의 이력을 확인하고 검토 · 선정 · 제작 진행 상태와 메모를 관리합니다."
+        description="BRAND-ER LAB 무료 샘플 제작 신청 목록입니다. 일반 제작 문의와 따로 관리됩니다. 상세에서 신청자 정보 · 동의 이력(이전 양식 신청은 의류 · 디자인 · 참고 이미지 포함)을 확인하고 검토 · 선정 · 제작 진행 상태와 메모를 관리합니다."
         actions={<Button variant="outline" size="sm" onClick={() => void downloadCsv()} disabled={exporting}>
           {exporting ? <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" /> : <Download className="mr-1 h-3.5 w-3.5" />}CSV 다운로드
         </Button>} />
@@ -152,9 +154,9 @@ const LabApplicationsPage = () => {
         {error && <div className="p-4"><ErrorBanner message={error} onRetry={reload} /></div>}
         {loading && !data ? <LoadingBlock /> : rows.length === 0 ? <EmptyState title="해당하는 신청이 없습니다" /> : (
           <>
-            <DataTable minWidth={1240} head={[
+            <DataTable minWidth={1180} head={[
               canManage ? <input type="checkbox" aria-label="이 페이지 전체 선택" checked={allOnPageChecked} onChange={toggleAll} className="h-4 w-4 accent-[#741b2b]" /> : "",
-              "접수일", "상태", "신청자", "희망 의류 · 제작 목적", "디자인 설명", "이미지", "촬영·게시 동의", "개인정보 동의", "보유 기한",
+              "접수일", "상태", "신청자", "연락처 · 이메일", "개인정보 동의", "촬영·게시 동의(이전 양식)", "이전 양식 신청 내용", "보유 기한",
             ]}>
               {rows.map((row) => {
                 const expired = new Date(row.retention_until) <= new Date();
@@ -176,26 +178,32 @@ const LabApplicationsPage = () => {
                     </Td>
                     <Td className="whitespace-nowrap text-xs">
                       <p className="font-semibold text-stone-800">{row.applicant_name}</p>
-                      <p className="tabular-nums text-stone-500">{formatLabPhone(row.phone)}</p>
-                      {row.instagram_id && <p className="text-stone-500">@{row.instagram_id}</p>}
+                      {row.instagram_id ? <p className="text-stone-500">@{row.instagram_id}</p> : <p className="text-stone-300">인스타그램 없음</p>}
                     </Td>
+                    <Td className="whitespace-nowrap text-xs">
+                      <p className="tabular-nums text-stone-800">{formatLabPhone(row.phone)}</p>
+                      <p className="max-w-[200px] truncate text-stone-500">{row.email ?? "-"}</p>
+                    </Td>
+                    <Td><ConsentCell consents={row.consents} keys={["privacy"]} /></Td>
+                    <Td><ConsentCell consents={row.consents} keys={["filming"]} /></Td>
                     <Td className="text-xs">
-                      <p className="max-w-[180px] font-semibold text-stone-800">{labGarmentText(row.garment_types, row.garment_type_other)}</p>
-                      {row.purpose && <p className="text-stone-500">{labPurposeLabel(row.purpose)}</p>}
-                      {row.future_production === "yes" && <p className="mt-0.5 text-[10px] font-bold text-[#741b2b]">추가 생산 의향 있음</p>}
-                      {row.filming_availability && <p className="mt-0.5 text-[10px] text-stone-500">{labFilmingAvailabilityLabel(row.filming_availability)}</p>}
-                    </Td>
-                    <Td><p className="line-clamp-3 max-w-[280px] text-xs leading-5 text-stone-600">{row.design_description}</p></Td>
-                    <Td>
-                      {row.image_paths.length === 0 ? <span className="text-xs text-stone-300">-</span> : (
-                        <div className="relative h-12 w-12 overflow-hidden rounded-lg border border-stone-200 bg-stone-100">
-                          {thumb ? <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" /> : <ImageIcon className="m-auto mt-3.5 h-4 w-4 text-stone-300" />}
-                          {row.image_paths.length > 1 && <span className="absolute bottom-0 right-0 bg-stone-900/75 px-1 text-[10px] font-bold text-white">+{row.image_paths.length - 1}</span>}
+                      {!labHasLegacyDetails(row) ? <span className="text-stone-300">-</span> : (
+                        <div className="flex items-start gap-2">
+                          {row.image_paths.length > 0 && (
+                            <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-stone-200 bg-stone-100">
+                              {thumb ? <img src={thumb} alt="" loading="lazy" className="h-full w-full object-cover" /> : <ImageIcon className="m-auto mt-3 h-4 w-4 text-stone-300" />}
+                              {row.image_paths.length > 1 && <span className="absolute bottom-0 right-0 bg-stone-900/75 px-1 text-[10px] font-bold text-white">+{row.image_paths.length - 1}</span>}
+                            </div>
+                          )}
+                          <div className="min-w-[160px] max-w-[240px]">
+                            {row.garment_types?.length ? <p className="font-semibold text-stone-800">{labGarmentText(row.garment_types, row.garment_type_other)}</p> : null}
+                            {row.purpose && <p className="text-stone-500">{labPurposeLabel(row.purpose)}</p>}
+                            {row.design_description && <p className="line-clamp-2 leading-5 text-stone-500">{row.design_description}</p>}
+                            {row.filming_availability && <p className="text-[10px] text-stone-400">촬영: {labFilmingAvailabilityLabel(row.filming_availability)}</p>}
+                          </div>
                         </div>
                       )}
                     </Td>
-                    <Td><ConsentCell consents={row.consents} keys={["filming"]} /></Td>
-                    <Td><ConsentCell consents={row.consents} keys={["privacy"]} /></Td>
                     <Td className="whitespace-nowrap text-xs">
                       <p className={expired ? "font-bold text-rose-700" : "text-stone-500"}>{dateOnly(row.retention_until)}</p>
                       {expired && <p className="text-[10px] text-rose-600">만료</p>}

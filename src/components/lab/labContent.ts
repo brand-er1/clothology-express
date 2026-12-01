@@ -123,9 +123,9 @@ export const LAB_KNOWLEDGE: LabKnowledgeItem[] = [
 export type LabStep = { title: string; body: string; icon: LucideIcon };
 
 export const LAB_STEPS: LabStep[] = [
-  { title: "신청하기", body: "만들고 싶은 옷과 아이디어, 참고 이미지를 신청서로 보내주세요. 신청 비용은 없습니다.", icon: ClipboardCheck },
+  { title: "신청하기", body: "기본 정보와 인스타그램 아이디만 적어 간단히 신청해주세요. 신청 비용은 없습니다.", icon: ClipboardCheck },
   { title: "아이디어 검토 및 선정", body: "BRAND-ER LAB 팀이 모든 신청을 검토해 제작할 프로젝트를 선정하고, 선정된 분께 개별 연락드립니다.", icon: Lightbulb },
-  { title: "디자인 구체화", body: "원단, 컬러, 핏, 프린팅 · 자수 위치 등을 함께 정리해 실제 제작 가능한 디자인으로 다듬습니다.", icon: PencilRuler },
+  { title: "개별 상담 · 디자인 구체화", body: "만들고 싶은 옷의 종류와 아이디어를 듣고, 원단 · 컬러 · 핏 · 프린팅 위치 등을 함께 정해 제작 가능한 디자인으로 다듬습니다.", icon: PencilRuler },
   { title: "의류 샘플 제작", body: "패턴 제작부터 재단 · 봉제 · 프린팅까지, 브랜더의 제작 공정으로 실제 샘플을 만듭니다.", icon: Scissors },
   { title: "완성품 공개", body: "완성된 옷을 전달하고, 제작 과정과 결과물을 BRAND-ER LAB 콘텐츠로 소개합니다.", icon: Sparkles },
 ];

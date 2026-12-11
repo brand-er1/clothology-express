@@ -19,7 +19,7 @@
 <link rel="icon" href="img/logo.png">
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="preload" as="image" href="img/p-leather.webp">
+<link rel="preload" as="image" href="img/p-leather@2x.webp">
 <style>
 :root{--bg:#fff;--gray:#f4f3f1;--line:#e7e4e0;--ink:#121011;--sub:#6b6567;--b:#6e1628;--b2:#58101f;--bt:#f7eef0}
 *{box-sizing:border-box;min-width:0}
@@ -74,11 +74,10 @@ section{padding:120px 0}
 .figs b{display:block;font-size:clamp(22px,2.4vw,30px);font-weight:600;letter-spacing:-.04em}
 .figs span{font-size:14px;color:var(--sub)}
 .visual{position:relative;background:#eceae6;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.visual .frame{background:#fff;padding:clamp(20px,3vw,40px);width:min(76%,500px);box-shadow:0 30px 60px -40px rgba(18,16,17,.35)}
-.visual img{width:100%;height:auto}
+.visual img{width:min(62%,460px);height:auto;filter:drop-shadow(0 28px 34px rgba(18,16,17,.18))}
 .visual p{position:absolute;left:28px;bottom:24px;font-size:13px;color:var(--sub)}
 .visual p b{color:var(--ink);font-weight:600}
-@media(max-width:860px){.hero .split{grid-template-columns:minmax(0,1fr);min-height:0}.hero .copy{padding:48px 20px 40px}.cta .btn{flex:1 1 200px}.figs{margin-top:40px}.visual{min-height:440px;padding:32px 0 56px}.visual .frame{width:70%}}
+@media(max-width:860px){.hero .split{grid-template-columns:minmax(0,1fr);min-height:0}.hero .copy{padding:48px 20px 40px}.cta .btn{flex:1 1 200px}.figs{margin-top:40px}.visual{min-height:440px;padding:36px 0 64px}.visual img{width:62%}}
 </style>
 <section class="hero"><div class="split">
   <div class="copy">
@@ -91,7 +90,7 @@ section{padding:120px 0}
     <div class="figs"><div><b>20장</b><span>국내 최소 생산 수량</span></div><div><b>3개국</b><span>국내·중국·일본 생산</span></div><div><b>6단계</b><span>상담부터 납품까지</span></div></div>
   </div>
   <div class="visual">
-    <div class="frame"><img src="img/p-leather.webp" alt="브랜더가 제작한 버건디 레더 재킷" width="720" height="885" fetchpriority="high"></div>
+    <img src="img/p-leather@2x.webp" srcset="img/p-leather.webp 600w, img/p-leather@2x.webp 1100w" sizes="(max-width:860px) 70vw, 36vw" alt="브랜더가 제작한 버건디 레더 재킷" width="1100" height="1417" fetchpriority="high">
     <p><b>Burgundy Leather Jacket</b> · 브랜더 포트폴리오 2026 수록 제작물</p>
   </div>
 </div></section>
@@ -100,7 +99,7 @@ section{padding:120px 0}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:48px 24px;margin-top:56px}
 .svc .m{aspect-ratio:1;background:var(--gray);display:flex;align-items:center;justify-content:center;overflow:hidden}
 .svc .m img{width:100%;height:100%;object-fit:cover}
-.svc .m.fit img{object-fit:contain;padding:14%;mix-blend-mode:multiply}
+.svc .m.fit img{object-fit:contain;padding:14%}
 .svc .m svg{width:56px;height:56px;color:var(--ink)}
 .svc .t{padding-top:18px}
 .svc h3{font-size:18px}
@@ -136,7 +135,7 @@ section{padding:120px 0}
 .steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:56px 24px;margin:56px 0 0;padding:0;list-style:none}
 .steps .m{aspect-ratio:4/3;background:#eceae6;display:flex;align-items:center;justify-content:center;overflow:hidden}
 .steps .m img{width:100%;height:100%;object-fit:cover}
-.steps .m.fit img{object-fit:contain;padding:10%;mix-blend-mode:multiply}
+.steps .m.fit img{object-fit:contain;padding:10%}
 .steps .m svg{width:60px;height:60px;color:var(--ink)}
 .steps .t{padding-top:18px;border-top:1px solid var(--ink);margin-top:18px}
 .steps small{display:block;color:var(--b);font-weight:600;font-size:13px}
@@ -155,7 +154,7 @@ section{padding:120px 0}
 .wgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:40px 24px;margin-top:56px}
 .work{margin:0}
 .work .m{aspect-ratio:4/5;background:var(--gray);display:flex;align-items:center;justify-content:center;padding:12%}
-.work img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply;transition:transform .4s}
+.work img{width:100%;height:100%;object-fit:contain;transition:transform .4s}
 .work:hover img{transform:scale(1.03)}
 .work figcaption{display:flex;justify-content:space-between;gap:8px;margin-top:12px;font-size:15px;font-weight:500}
 .work figcaption span{font-size:13px;color:var(--sub);font-weight:400}
@@ -327,7 +326,8 @@ const ICON = {
   sew:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M8 50h48M14 50V24h30a8 8 0 0 1 8 8v4H30v14"/><path d="M38 36v8M34 44h8"/></svg>',
   check:'<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="12" y="12" width="40" height="40" rx="4"/><path d="M22 33l7 7 13-15"/></svg>'
 };
-const media = (x) => x.img ? `<div class="m${x.fit ? " fit" : ""}"><img src="img/${x.img}.webp" alt="${esc(x.alt || "")}" loading="lazy"></div>` : `<div class="m" aria-hidden="true">${ICON[x.icon]}</div>`;
+const src = (f) => `src="img/${f}.webp" srcset="img/${f}.webp 1x, img/${f}@2x.webp 2x"`;
+const media = (x) => x.img ? `<div class="m${x.fit ? " fit" : ""}"><img ${src(x.img)} alt="${esc(x.alt || "")}" loading="lazy" decoding="async"></div>` : `<div class="m" aria-hidden="true">${ICON[x.icon]}</div>`;
 
 const SERVICES = [
   {t:"국내 20장부터 소량 생산", d:"처음 런칭하는 브랜드도 부담 없는 수량부터 시작합니다.", img:"p-halfzip", fit:1, alt:"리브 하프집업 제작물"},
@@ -368,7 +368,7 @@ const WORKS = [
   ["p-leather","버건디 레더 재킷","자켓"],["p-work","워크 재킷","자켓"],["p-shell","테크니컬 셸","기능성 웨어"],["p-perf","퍼포먼스 쇼츠","기능성 웨어"],
   ["p-henley","카모 헨리넥","상의"],["p-roll","롤드 헴 롱슬리브","상의"],["p-halfzip","리브 하프집업","상의"],["p-shirt","히든 셔츠","셔츠"]
 ];
-$("#workList").innerHTML = WORKS.map(([f, n, c]) => `<figure class="work"><div class="m"><img src="img/${f}.webp" alt="브랜더 제작 ${n}" loading="lazy"></div><figcaption>${n}<span>${c}</span></figcaption></figure>`).join("");
+$("#workList").innerHTML = WORKS.map(([f, n, c]) => `<figure class="work"><div class="m"><img ${src(f)} alt="브랜더 제작 ${n}" loading="lazy" decoding="async"></div><figcaption>${n}<span>${c}</span></figcaption></figure>`).join("");
 
 const chips = (el, name, list, type) => { $(el).innerHTML = list.map((v) => `<label><input type="${type}" name="${name}" value="${v}"><span>${v}</span></label>`).join(""); };
 chips("#budgetList", "budget", ["50만원 미만","50~100만원","100~300만원","300~500만원","500~1,000만원","1,000만원 이상","아직 미정"], "radio");

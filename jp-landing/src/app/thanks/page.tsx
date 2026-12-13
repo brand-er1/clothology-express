@@ -21,7 +21,7 @@ export default function Thanks() {
         <ThanksGuard>
           <p className="label">Thank you</p>
           <h1 className="mt-4 text-[26px] font-bold leading-[1.6] tracking-jp md:text-[34px]">お問い合わせ<br className="md:hidden" />ありがとうございます。</h1>
-          <p className="lead mt-6">内容を確認のうえ、担当者よりご連絡いたします。<br />LINEで友だち追加していただくと、よりスムーズにご相談いただけます。</p>
+          <p className="lead mt-6">内容を確認のうえ、担当者よりご連絡いたします。{line && <><br />LINEで友だち追加していただくと、よりスムーズにご相談いただけます。</>}</p>
 
           {line ? (
             <section className="mt-12 border border-ink bg-white p-6 md:p-10" aria-labelledby="line-h">

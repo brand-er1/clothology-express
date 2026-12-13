@@ -6,7 +6,7 @@ import type { SubmitDeps } from "./submit";
 export { UPLOAD_BUCKET as BUCKET } from "@/lib/inquiry";
 import { UPLOAD_BUCKET as BUCKET, TABLE } from "@/lib/inquiry";
 let client: SupabaseClient | null = null;
-const db = () => (client ??= createClient(serverEnv.supabaseUrl, serverEnv.serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } }));
+export const db = () => (client ??= createClient(serverEnv.supabaseUrl, serverEnv.serviceRoleKey, { auth: { persistSession: false, autoRefreshToken: false } }));
 
 export const supabaseDeps: Omit<SubmitDeps, "afterSave"> = {
   async findIdByKey(key) {

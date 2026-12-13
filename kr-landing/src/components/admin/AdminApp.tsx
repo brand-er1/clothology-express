@@ -107,7 +107,7 @@ function Dashboard({ email }: { email: string }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [sel, setSel] = useState<InquiryRow | null>(null);
-  const [tab, setTab] = useState<"list" | "report">("list");
+  const [tab, setTab] = useState<"list" | "report" | "sheet">("list");
   const [campaigns, setCampaigns] = useState<string[]>([]);
 
   const load = useCallback(async () => {
@@ -155,7 +155,7 @@ function Dashboard({ email }: { email: string }) {
         <div className="flex h-14 items-center gap-4 px-4 md:px-6">
           <p className="font-en text-[13px] font-bold tracking-[0.08em]">BRAND-ER KR · 상담 신청 관리</p>
           <nav className="flex gap-1">
-            {(["list", "report"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`px-3 py-1.5 ${tab === t ? "bg-ink text-white" : "text-sub hover:text-ink"}`}>{t === "list" ? "문의 목록" : "광고 소재별 분석"}</button>)}
+            {(["list", "report", "sheet"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`px-3 py-1.5 ${tab === t ? "bg-ink text-white" : "text-sub hover:text-ink"}`}>{t === "list" ? "문의 목록" : t === "report" ? "광고 소재별 분석" : "구글 시트"}</button>)}
           </nav>
           <span className="ml-auto hidden text-sub sm:inline">{email}</span>
           <button className="border border-line px-3 py-1.5 hover:border-ink" onClick={() => client().auth.signOut()}>로그아웃</button>
@@ -175,7 +175,7 @@ function Dashboard({ email }: { email: string }) {
         <button type="button" className="ml-auto border border-ink px-3 py-2 font-bold" onClick={exportCsv}>CSV 다운로드</button>
       </form>
 
-      {tab === "report" ? <Report f={f} /> : (
+      {tab === "sheet" ? <SheetPanel /> : tab === "report" ? <Report f={f} /> : (
         <div className="grid lg:grid-cols-[1fr_440px]">
           <section className="min-w-0">
             <p className="px-4 py-3 text-sub md:px-6">{loading ? "불러오는 중…" : `총 ${count}건`}{error && <span className="ml-3 text-burgundy">{error}</span>}</p>
@@ -329,3 +329,46 @@ function Report({ f }: { f: Filters }) {
   );
 }
 
+
+type SheetOut = { ok: boolean; config?: { url: boolean; secret: boolean }; error?: string; total?: number; added?: number; duplicate?: number; failed?: number; remaining?: number };
+function SheetPanel() {
+  const [busy, setBusy] = useState("");
+  const [out, setOut] = useState<{ kind: string; r: SheetOut } | null>(null);
+  const run = async (action: "check" | "sync") => {
+    setBusy(action); setOut(null);
+    try {
+      const { data } = await client().auth.getSession();
+      const res = await fetch("/api/admin/sheet", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token ?? ""}` }, body: JSON.stringify({ action }) });
+      setOut({ kind: action, r: (await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }))) as SheetOut });
+    } catch (e) { setOut({ kind: action, r: { ok: false, error: String(e) } }); }
+    setBusy("");
+  };
+  const r = out?.r;
+  return (
+    <section className="max-w-[760px] px-4 py-6 text-[14px] leading-relaxed md:px-6">
+      <h2 className="text-[16px] font-bold">구글 시트 연동</h2>
+      <p className="mt-2 text-sub">새 상담 신청은 저장 직후 「Brand-er 잠재고객」 시트의 「한국 랜딩 상담신청」 탭 맨 아래에 자동으로 추가됩니다. 연동이 안 될 때는 아래 「연결 확인」으로 원인을 볼 수 있습니다.</p>
+      <div className="mt-5 flex flex-wrap gap-2">
+        <button disabled={!!busy} onClick={() => run("check")} className="bg-ink px-4 py-2 font-bold text-white disabled:opacity-50">{busy === "check" ? "확인 중…" : "연결 확인 (테스트 행 1줄 추가)"}</button>
+        <button disabled={!!busy} onClick={() => run("sync")} className="border border-ink px-4 py-2 font-bold disabled:opacity-50">{busy === "sync" ? "보내는 중…" : "기존 신청 시트로 보내기"}</button>
+      </div>
+      {r && (
+        <div role="status" className={`mt-5 border p-4 ${r.ok ? "border-[#2e7d32] bg-[#eef7ee]" : "border-burgundy bg-burgundy-soft"}`}>
+          {r.config && <p>Vercel 설정 — 웹 앱 URL: <b>{r.config.url ? "있음" : "없음"}</b> · 비밀키: <b>{r.config.secret ? "있음" : "없음"}</b></p>}
+          {out?.kind === "check" && r.ok && <p className="mt-1 font-bold">연결 성공! 시트에 「연결 확인용 행」이 추가됐습니다(지워도 됩니다).</p>}
+          {out?.kind === "sync" && r.total !== undefined && <p className="mt-1">신청 {r.total}건 중 새로 추가 <b>{r.added}</b> · 이미 있음 {r.duplicate} · 실패 {r.failed}{r.remaining ? ` · 남은 건 ${r.remaining} (버튼을 한 번 더 누르세요)` : ""}</p>}
+          {r.error && <p className="mt-1 font-bold text-burgundy">{r.error}</p>}
+        </div>
+      )}
+      <div className="mt-8 border-t border-line pt-5 text-sub">
+        <p className="font-bold text-ink">설정 순서 (README 「구글 시트 연동」)</p>
+        <ol className="mt-2 list-decimal space-y-1 pl-5">
+          <li>시트 → 확장 프로그램 → Apps Script → <code>kr-landing/google-sheet/Code.gs</code> 붙여넣고 저장</li>
+          <li>프로젝트 설정 → 스크립트 속성 → <code>SHARED_SECRET</code> 추가</li>
+          <li>배포 → 새 배포 → 웹 앱 · 실행: 나 · 액세스: <b>모든 사용자</b> → 웹 앱 URL(…/exec) 복사</li>
+          <li>Vercel(한국 프로젝트) → Settings → Environment Variables: <code>GOOGLE_SHEET_WEBHOOK_URL</code>, <code>GOOGLE_SHEET_WEBHOOK_SECRET</code> → <b>Redeploy</b></li>
+        </ol>
+      </div>
+    </section>
+  );
+}

@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
-import { startMock, KEYS, USERS } from "./mock-supabase.mjs";
+import { startMock, KEYS, USERS, SHEET_SECRET } from "./mock-supabase.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
@@ -30,7 +30,9 @@ const env = {
   META_CAPI_ACCESS_TOKEN: "capi-test-token",
   META_GRAPH_BASE: `http://127.0.0.1:${MOCK_PORT}/graph`,
   INQUIRY_NOTIFY_WEBHOOK_URL: `http://127.0.0.1:${MOCK_PORT}/hook`,
-  IP_HASH_SALT: "e2e-salt"
+  IP_HASH_SALT: "e2e-salt",
+  GOOGLE_SHEET_WEBHOOK_URL: `http://127.0.0.1:${MOCK_PORT}/sheet`,
+  GOOGLE_SHEET_WEBHOOK_SECRET: SHEET_SECRET
 };
 
 let pass = 0, fail = 0;
@@ -259,6 +261,49 @@ await check("anon 키로는 신청을 읽거나 쓸 수 없음(RLS)", async () =
   assert(Array.isArray(r) && r.length === 0, "anon으로 읽힘");
   const w = await fetch(`http://127.0.0.1:${MOCK_PORT}/rest/v1/kr_inquiries`, { method: "POST", headers: { ...h, "content-type": "application/json" }, body: "{}" });
   assert(w.status >= 400, "anon으로 써짐");
+});
+
+await check("구글 시트: 새 탭 「한국 랜딩 상담신청」에만 추가, 기존 탭은 그대로, 기존 고객·재신청 표시, 비밀키 확인", async () => {
+  const book = mock.state.book;
+  assert(JSON.stringify(book.grid("7~12월 최종")) === mock.state.metaOriginal, "기존 탭이 바뀜");
+  assert(book.names().join("|") === "7~12월 최종|한국 랜딩 상담신청", "탭 " + book.names());
+  const g = book.grid("한국 랜딩 상담신청"); const head = g[0]; const col = (n) => head.indexOf(n);
+  assert(head[0] === "접수일시(KST)" && head.at(-1) === "접수 ID" && col("기존 고객") > 0, "머리글 " + head);
+  const body = g.slice(1);
+  assert(body.length === mock.state.rows.length, `시트 ${body.length}행 / DB ${mock.state.rows.length}행`);
+  const main = body.find((r) => r[col("접수 ID")] === saved.id);
+  assert(main && main[col("고객명/브랜드명")] === "홍길동" && main[col("연락처")] === "010-1234-5678" && main[col("utm_content")] === "hoodie_stripe_a" && main[col("제작 방식")] === "오리지널 자체제작", "행 " + JSON.stringify(main));
+  assert(main[col("기존 고객")] === "기존 잠재고객(7~12월 최종)", "기존 고객 표시: " + main[col("기존 고객")]);
+  const other = body.find((r) => r[col("연락처")] === "010-4444-5555");
+  assert(other && other[col("기존 고객")] === "", "없는 번호인데 표시: " + other?.[col("기존 고객")]);
+  assert(body.find((r) => r[col("연락처")] === "010-6666-7777")?.[col("테스트")] === "Y", "테스트 표시");
+  const send = (o) => fetch(`http://127.0.0.1:${MOCK_PORT}/sheet`, { method: "POST", body: JSON.stringify(o) }).then((r) => r.json());
+  const n0 = g.length;
+  assert((await send({ secret: "wrong", id: "x", headers: ["접수 ID"], row: ["x"] })).ok === false && g.length === n0, "비밀키 없이 기록");
+  const r1 = await send({ secret: SHEET_SECRET, id: "re-1", headers: ["접수일시(KST)", "연락처", "기존 고객", "접수 ID"], row: ["2026-12-14 10:00:00", "010-4444-5555", "", "re-1"] });
+  assert(r1.ok && /^랜딩 재신청 1회\(최초 \d{4}-\d{2}-\d{2}\)$/.test(g.at(-1)[col("기존 고객")]), "재신청 표시: " + g.at(-1)[col("기존 고객")]);
+  await send({ secret: SHEET_SECRET, id: "inj-1", headers: ["고객명/브랜드명", "접수 ID"], row: ["=IMPORTXML(1)", "inj-1"] });
+  assert(g.at(-1)[col("고객명/브랜드명")] === "'=IMPORTXML(1)", "수식 방지");
+  g.splice(-2, 2); // 직접 넣은 확인용 행 정리
+});
+
+await check("관리자 「구글 시트」: 연결 확인 성공, 빠진 신청만 다시 보내기, 비로그인·비관리자 API 거부", async () => {
+  assert((await fetch(`${APP}/api/admin/sheet`, { method: "POST", body: JSON.stringify({ action: "check" }) })).status === 401, "비로그인 허용");
+  const staffTok = await fetch(`http://127.0.0.1:${MOCK_PORT}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: KEYS.anon, "content-type": "application/json" }, body: JSON.stringify({ email: USERS.staff.email, password: USERS.staff.password }) }).then((r) => r.json());
+  assert((await fetch(`${APP}/api/admin/sheet`, { method: "POST", headers: { authorization: `Bearer ${staffTok.access_token}` }, body: JSON.stringify({ action: "sync" }) })).status === 403, "비관리자 허용");
+  const g = mock.state.book.grid("한국 랜딩 상담신청"); const idCol = g[0].indexOf("접수 ID");
+  const idx = g.findIndex((r) => r[idCol] === saved.id); assert(idx > 0, "메인 행 없음"); g.splice(idx, 1);
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage();
+  await p.goto(`${APP}/admin`, { waitUntil: "networkidle" });
+  await p.fill("#ad-email", USERS.admin.email); await p.fill("#ad-pw", USERS.admin.password); await p.getByRole("button", { name: "로그인" }).click();
+  await p.getByRole("button", { name: "구글 시트" }).click();
+  await p.getByRole("button", { name: /연결 확인/ }).click(); await p.getByText("연결 성공").waitFor({ timeout: 8000 });
+  assert(String(g.at(-1)[idCol]).startsWith("connection-test-"), "연결 확인 행 없음");
+  const before = g.length;
+  await p.getByRole("button", { name: "기존 신청 시트로 보내기" }).click(); await p.getByText(/새로 추가/).waitFor({ timeout: 10000 });
+  assert(/새로 추가 1 /.test(await p.locator('[role="status"]').innerText()) && g.length === before + 1 && g.at(-1)[idCol] === saved.id, "다시 보내기");
+  await p.screenshot({ path: path.join(OUT, "admin-sheet.png") });
+  await ctx.close();
 });
 
 console.log("\n[관리자 화면]");

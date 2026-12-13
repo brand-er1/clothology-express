@@ -4,6 +4,7 @@ import { supabaseDeps, markInquiry } from "@/lib/server/supabase-deps";
 import { serverEnv, isDbConfigured } from "@/lib/server/env";
 import { buildLeadEvent, sendLeadToCapi } from "@/lib/server/meta-capi";
 import { notifyNewInquiry } from "@/lib/server/notify";
+import { appendToSheet } from "@/lib/server/sheet";
 import { PRODUCTION_TYPES } from "@/lib/inquiry";
 
 export const runtime = "nodejs";
@@ -48,6 +49,7 @@ export async function POST(req: NextRequest) {
           }
         } catch (e) { console.error("capi", e); }
         try { if (await notifyNewInquiry(row, id)) await markInquiry(id, { notified_at: new Date().toISOString() }); } catch (e) { console.error("notify", e); }
+        try { await appendToSheet(row, id); } catch (e) { console.error("sheet", e); }
       });
     }
   });

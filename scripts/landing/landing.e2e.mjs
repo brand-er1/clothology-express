@@ -108,13 +108,11 @@ try {
   const { context, page, log } = await setup(browser, { backend });
   await page.goto(base + "?utm_source=meta&utm_medium=paid&utm_campaign=winter_test&utm_content=ad_a&fbclid=FB123", { waitUntil: "networkidle" });
 
-  await check("데스크톱: 11개 섹션과 헤더 노출, 가로 스크롤 없음, 콘솔 오류 없음", async () => {
-    for (const id of ["problem", "service", "own", "process", "network", "items", "portfolio", "apply", "faq"]) assert.ok(await page.isVisible("#" + id), id);
-    assert.equal(await page.isVisible("#results"), false, "검증 전 성과는 숨김");
+  await check("데스크톱: 4개 섹션과 헤더 노출, 가로 스크롤 없음, 콘솔 오류 없음", async () => {
+    for (const id of ["service", "apply", "faq"]) assert.ok(await page.isVisible("#" + id), id);
+    for (const id of ["problem", "own", "process", "network", "items", "portfolio", "results"]) assert.equal(await page.locator("#" + id).count(), 0, id + " 섹션이 남아 있음");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
-    assert.equal(await page.locator(".item").count(), 10);
     assert.equal(await page.locator(".svc").count(), 7);
-    assert.equal(await page.locator(".steps li").count(), 6);
     assert.equal(await page.locator(".faq details").count(), 9);
     assert.deepEqual(log.errors, []);
   });
@@ -139,25 +137,16 @@ try {
     await q.locator("summary").click(); assert.equal(await q.evaluate((d) => d.open), true);
     await q.locator("summary").click(); assert.equal(await q.evaluate((d) => d.open), false);
   });
-  await check("포트폴리오: 8개 + 더 보기(21), 완성 제품 14개, 샘플 탭은 '준비 중' 안내(가짜 사례 없음)", async () => {
-    assert.equal(await page.locator("#pfList .work").count(), 8);
-    await page.click("[data-pfmore]"); assert.equal(await page.locator("#pfList .work").count(), 21);
-    await page.click('[data-pf="product"]'); assert.equal(await page.locator("#pfList .work").count(), 8);
-    await page.click("[data-pfmore]"); assert.equal(await page.locator("#pfList .work").count(), 14);
-    await page.click('[data-pf="sample"]'); assert.equal(await page.locator("#pfList .work").count(), 0); assert.ok(await page.isVisible("#pfList .empty"));
-    await page.click('[data-pf="all"]');
-  });
-  await check("품목 카드 클릭 → 상담 양식 품목 자동 선택 + consult_click", async () => {
-    await page.click('[data-item="후드티·후드집업"]');
-    await page.waitForTimeout(900);
+  await check("양식에서 품목 선택", async () => {
+    await page.click('#itemList label:has-text("후드티·후드집업")');
     assert.equal(await page.isChecked('input[name="items"][value="후드티·후드집업"]'), true);
-    assert.equal(await page.getAttribute('[data-item="후드티·후드집업"]', "aria-pressed"), "true");
-    assert.ok(await page.evaluate(() => document.querySelector("#apply").getBoundingClientRect().top < 200));
-    const f = await fb(page); assert.ok(f.some((a) => a[1] === "ConsultClick" && a[2].item === "후드티·후드집업"));
   });
-  await check("쇼핑몰 자체제작 CTA → 고객 유형 '기존 의류 쇼핑몰' 자동 선택", async () => {
-    await page.click('[data-cta="own_shop"]'); await page.waitForTimeout(300);
-    assert.equal(await page.isChecked('input[name="type"][value="기존 의류 쇼핑몰"]'), true);
+  await check("히어로 견적 CTA → '디자인 시안 있음' 자동 선택 + 서비스 상담 카드 → 양식 이동", async () => {
+    await page.click('[data-cta="hero_quote"]'); await page.waitForTimeout(300);
+    assert.equal(await page.isChecked('input[name="design"][value="디자인 시안 있음"]'), true);
+    await page.click('[data-cta="service_grid"]'); await page.waitForTimeout(700);
+    assert.ok(await page.evaluate(() => document.querySelector("#apply").getBoundingClientRect().top < 200));
+    const f = await fb(page); assert.ok(f.some((a) => a[1] === "ConsultClick" && a[2].location === "service_grid"));
   });
   await check("빈 양식 제출 → 필수 항목 오류 표시, 전송 안 함", async () => {
     await page.uncheck('input[name="items"][value="후드티·후드집업"]');
@@ -184,6 +173,7 @@ try {
     assert.equal(await page.locator("#thumbs figure").count(), 2);
   });
   await check("상담 신청 성공 → 접수 완료 화면, 시트 행 저장, Lead/generate_lead/Ads 전환 1회", async () => {
+    await page.click('#typeList label:has-text("기존 의류 쇼핑몰")');
     await page.click('#budgetList label:has-text("300~500만원")');
     await page.click('#whenList label:has-text("1~2개월")');
     await page.fill("#message", "후드 50장, 오버핏 원해요");
@@ -275,14 +265,6 @@ try {
     assert.equal((await fb(s3.page)).length, 0);
     assert.equal(await s3.page.evaluate(() => !!window.__gtagLoaded), false);
   });
-  await s3.page.goto(base + "?preview=1", { waitUntil: "networkidle" });
-  await check("?preview=1: 검증 전 성과 4개를 '검증 전' · '예상치' 배지와 함께 표시", async () => {
-    assert.ok(await s3.page.isVisible("#results"));
-    assert.equal(await s3.page.locator(".stat").count(), 4);
-    assert.equal(await s3.page.locator(".stat em.unv").count(), 4);
-    assert.equal(await s3.page.locator(".stat em.exp").count(), 1);
-  });
-  if (shots) await s3.page.locator("#results").screenshot({ path: path.join(shots, "stats-preview.png") });
   await s3.context.close();
   const s4 = await setup(browser, { backend: makeBackend(), config: CONFIG().replace(`endpoint: "${ENDPOINT}"`, 'endpoint: ""') });
   await s4.page.goto(base, { waitUntil: "networkidle" });

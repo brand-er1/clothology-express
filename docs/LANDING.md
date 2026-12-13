@@ -3,7 +3,8 @@
 - 공개 주소: https://brand-er1.github.io/clothology-express/landing/
 - 파일: `public/landing/index.html` (빌드 없이 그대로 배포), 운영 설정 `public/landing/config.js`, 이미지 `public/landing/img/` (WebP, 공유 썸네일 `og.jpg`)
 - React 앱과 분리된 정적 페이지라 기존 홈페이지 · 로그인 · 결제 기능에 영향을 주지 않는다. main 에 push 하면 기존 GitHub Pages 배포(deploy.yml)로 함께 올라간다.
-- 구성: 01 메인 · 02 고객 문제 · 03 핵심 서비스 8개 · 04 쇼핑몰 자체제작 전환 · 05 제작 과정 6단계 · 06 생산 네트워크 · 07 제작 품목(클릭 → 신청서 자동 선택) · 08 주요 성과 · 09 포트폴리오 · 10 상담 신청서 · 11 FAQ
+- 구성(간소화): 01 메인 · 02 핵심 서비스 7개 + 상담 카드 · 03 상담 신청서 · 04 FAQ
+- 2026-12 간소화로 고객 문제 · 쇼핑몰 자체제작 · 제작 과정 · 생산 네트워크 · 제작 품목 · 성과 · 포트폴리오 섹션을 뺐다. `config.js` 의 `stats` · `portfolio` 는 현재 화면에 쓰이지 않는다(다시 넣을 때를 위해 값은 남겨 둠).
 
 ## 0. 운영 값 바꾸기 — `public/landing/config.js`
 
@@ -15,8 +16,8 @@
 | `googleAdsId`, `googleAdsLeadLabel` | Google Ads 전환 ID (AW-…) 와 '상담 신청' 전환 라벨 |
 | `naverSiteVerification` | 네이버 서치어드바이저 소유확인 값(선택) |
 | `kakaoUrl` | 카카오톡 상담 링크. 현재 사이트의 '1:1 도움받기' 오픈채팅. 공식 채널(pf.kakao.com)이 생기면 교체 |
-| `stats` | SECTION 08 성과 수치 (아래 4절) |
-| `portfolio` | SECTION 09 포트폴리오 이미지 (아래 5절) |
+| `stats` | (현재 미사용) 성과 수치 (아래 4절) |
+| `portfolio` | (현재 미사용) 포트폴리오 이미지 (아래 5절) |
 
 GitHub 에서 `config.js` 를 열고 연필 아이콘으로 고친 뒤 main 에 커밋하면 배포 후 반영된다.
 
@@ -80,7 +81,7 @@ utm_source · medium · campaign · content · term 은 원문 그대로, '광�
 
 UTM 이 없으면 gclid → 구글광고, fbclid → 메타광고, 리퍼러(google, naver, instagram, facebook, daum) 순으로 판단하고, 없으면 '직접 유입'.
 
-## 4. 주요 성과 수치 (SECTION 08)
+## 4. 주요 성과 수치 (현재 화면에서 제외)
 
 `config.js` 의 `stats` 각 항목:
 
@@ -89,7 +90,7 @@ UTM 이 없으면 gclid → 구글광고, fbclid → 메타광고, 리퍼러(goo
 - `…/landing/?preview=1` 로 열면 검증 전 수치도 '검증 전 · 비공개' 배지와 함께 미리 볼 수 있다.
 - 현재 4개 항목(누적 문의 약 3,000명, MAU 약 4,000명, 2026년 예상 매출 5,000만원, AI 디자인 기술 특허 출원)은 모두 `verified: false` 로 들어 있다. 근거(문의 집계, 분석 도구 MAU, 매출 전망 근거, 특허 출원번호)를 확인한 뒤 `true` 로 바꾼다.
 
-## 5. 포트폴리오 (SECTION 09)
+## 5. 포트폴리오 (현재 화면에서 제외)
 
 - 이미지를 `public/landing/img/` 에 WebP 로 올리고(가로 600px 내외, 선명한 버전은 같은 이름 `@2x`), `config.js` `portfolio` 에 `{ cat, img, title, note }` 한 줄을 추가한다.
 - 분류(cat): design 디자인 시안 · fabric 원단 선정 · sample 샘플 제작 · product 완성 제품 · detail 봉제·디테일 · label 라벨·패키징.

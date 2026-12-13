@@ -15,11 +15,15 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   images: { formats: ["image/avif", "image/webp"], deviceSizes: [390, 640, 828, 1080, 1440, 1920] },
   async rewrites() {
-    return { beforeFiles: [{
+    return {
+      beforeFiles: [{
       source: "/",
       has: [{ type: "host" as const, value: "brander-us[.]vercel[.]app" }],
       destination: "/us.html"
-    }], afterFiles: [], fallback: [] };
+    }],
+      afterFiles: [],
+      fallback: []
+    };
   },
   async headers() {
     return [

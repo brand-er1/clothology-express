@@ -74,6 +74,7 @@ for (const [label, opts] of [["PC 1440", { viewport: { width: 1440, height: 900 
     await p.goto(APP, { waitUntil: "networkidle" });
     for (const id of ["services", "contact", "faq"]) assert(await p.locator(`#${id}`).count() === 1, `#${id} がない`);
     assert(await p.locator("h1").innerText().then((t) => t.includes("韓国のものづくり")), "h1");
+    assert((await p.locator("main section").first().innerText()).includes("チームウェア・ユニフォームも制作可能"), "ヒーローに団体服の記載なし");
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "横スクロールあり");
     assert(!(await p.content()).includes("クラウドファンディング"), "クラウドファンディングの記載がある");
     const sticky = await p.locator("[data-sticky]").isVisible();

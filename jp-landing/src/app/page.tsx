@@ -63,8 +63,8 @@ export default function Page() {
                 BRAND-ERなら、初めての服づくりもスムーズに進められます。
               </p>
               <ul className="mt-8 grid grid-cols-2 border-l border-t border-line text-[13px] font-bold md:text-[14px]">
-                {["韓国アパレルOEM", "小ロット20着から対応可能", "生地・パターン・縫製まで一括サポート", "初めてのブランド立ち上げにも対応"].map((t) => (
-                  <li key={t} className="flex items-center gap-2 border-b border-r border-line px-3 py-3.5 leading-snug"><span className="h-1.5 w-1.5 shrink-0 bg-burgundy" aria-hidden />{t}</li>
+                {["韓国アパレルOEM", "小ロット20着から対応可能", "生地・パターン・縫製まで一括サポート", "初めてのブランド立ち上げにも対応", "チームウェア・ユニフォームも制作可能"].map((t, i) => (
+                  <li key={t} className={`flex items-center gap-2 border-b border-r border-line px-3 py-3.5 leading-snug ${i === 4 ? "col-span-2" : ""}`}><span className="h-1.5 w-1.5 shrink-0 bg-burgundy" aria-hidden />{t}</li>
                 ))}
               </ul>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">

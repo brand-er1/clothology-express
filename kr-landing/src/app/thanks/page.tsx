@@ -35,7 +35,7 @@ export default function Thanks() {
 
           <ul className="mt-12 grid gap-3 border-t border-line pt-6 text-[13px] leading-relaxed text-sub">
             <li>· 연락은 남겨 주신 전화번호(또는 이메일·카카오톡)로 드립니다.</li>
-            {siteConfig.tel && <li>· 브랜더 대표번호({siteConfig.tel})로 연락드릴 수 있으니 받아 주세요.</li>}
+            {siteConfig.tel && <li>· 브랜더 상담 번호({siteConfig.tel})로 연락드릴 수 있으니 받아 주세요.</li>}
           </ul>
           <Link href="/" className="btn-outline mt-10">첫 화면으로 돌아가기</Link>
         </ThanksGuard>

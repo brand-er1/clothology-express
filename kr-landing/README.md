@@ -26,7 +26,7 @@
    | `NEXT_PUBLIC_SITE_URL` | 배포 주소 (예: `https://brander-kr.vercel.app`) |
    | `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | 일본 랜딩과 같은 값 |
    | `SUPABASE_SERVICE_ROLE_KEY` | 일본 랜딩과 같은 값 (서버 전용, 절대 NEXT_PUBLIC 금지) |
-   | `NEXT_PUBLIC_KAKAO_URL` / `NEXT_PUBLIC_TEL` | 없으면 기본값(오픈채팅 링크, 070-4708-3015) 사용. 빈 값이면 버튼 숨김 |
+   | `NEXT_PUBLIC_KAKAO_URL` / `NEXT_PUBLIC_TEL` | 없으면 기본값(오픈채팅 링크, 010-5946-4710) 사용. 빈 값이면 버튼 숨김 |
    | `NEXT_PUBLIC_META_PIXEL_ID`, `NEXT_PUBLIC_GA4_ID`, `META_CAPI_ACCESS_TOKEN` | 받으면 입력 (없으면 계측 안 함) |
 3. Deploy → Settings → Domains 에서 주소를 `brander-kr.vercel.app` 처럼 바꿀 수 있습니다.
 

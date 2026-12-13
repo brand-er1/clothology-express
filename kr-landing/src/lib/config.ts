@@ -4,7 +4,7 @@ export const siteConfig = {
   metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID || "",
   ga4Id: process.env.NEXT_PUBLIC_GA4_ID || "",
   kakaoUrl: process.env.NEXT_PUBLIC_KAKAO_URL ?? "https://open.kakao.com/o/sxDGCT4h",
-  tel: process.env.NEXT_PUBLIC_TEL ?? "070-4708-3015",
+  tel: process.env.NEXT_PUBLIC_TEL ?? "010-5946-4710",
   naverSiteVerification: process.env.NEXT_PUBLIC_NAVER_SITE_VERIFICATION || "",
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL || "",
   supabaseAnonKey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "",

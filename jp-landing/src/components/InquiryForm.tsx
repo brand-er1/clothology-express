@@ -42,7 +42,9 @@ export function InquiryForm({ lineSlot }: { lineSlot?: React.ReactNode }) {
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ kind: "error" | "info"; text: string } | null>(null);
-  const test = typeof window !== "undefined" && new URLSearchParams(location.search).get("test") === "1";
+  // サーバー描画と一致させるため、URL の ?test=1 はマウント後に読む(ハイドレーション不一致の防止)
+  const [test, setTest] = useState(false);
+  useEffect(() => { setTest(new URLSearchParams(location.search).get("test") === "1"); }, []);
 
   useEffect(() => {
     const onPreset = (e: Event) => {

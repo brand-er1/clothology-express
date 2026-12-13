@@ -232,7 +232,10 @@ await check("追跡に未同意の送信 → 保存されるが Pixel/CAPI に�
 });
 await check("テストモード(?test=1) → is_test で保存、Lead・CAPI なし", async () => {
   const ctx = await browser.newContext(); await stubs(ctx); await ctx.addInitScript(consent("granted")); const p = await ctx.newPage();
+  const perr = []; p.on("pageerror", (e) => perr.push(String(e)));
   await p.goto(`${APP}/?test=1`, { waitUntil: "networkidle" }); const capi0 = mock.state.capi.length;
+  assert(perr.length === 0, "テストモードでエラー(ハイドレーション等): " + perr.join(" | "));
+  assert(await p.getByText("テストモード").isVisible(), "テストモード表示なし");
   await fillRequired(p, "test.e2e@example.jp"); await p.waitForTimeout(3100);
   await Promise.all([p.waitForURL(`${APP}/thanks`), p.locator('button[type="submit"]').click()]); await p.waitForTimeout(1200);
   assert(mock.state.rows.find((x) => x.email === "test.e2e@example.jp")?.is_test === true, "is_test");

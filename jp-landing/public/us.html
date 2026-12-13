@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en-US"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Small-Batch Apparel Manufacturing in Korea | BRAND-ER USA</title>
+<meta name="description" content="Develop custom apparel with a Korean production team. Explore small runs, samples and custom pricing for your U.S. brand.">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f6;color:#241f1d;font:16px/1.55 Arial,sans-serif;--wine:#731632}
+header,footer,main{max-width:1440px;margin:auto;padding:0 6%}header,footer,figcaption{display:flex;align-items:center;justify-content:space-between}header,footer{padding-block:22px}header{border-bottom:1px solid #ddd7cf}strong{display:flex;align-items:center;gap:9px;letter-spacing:-1px;color:var(--wine);font-size:23px}a,b{color:var(--wine)}a{text-underline-offset:5px}section,form,.services{display:grid;grid-template-columns:1fr 1fr;gap:5vw;align-items:center;padding:5vw 0}
+small,figcaption{font:12px/1.6 monospace;letter-spacing:1.3px;text-transform:uppercase;color:var(--wine)}
+h1,h2,h3{font:normal clamp(52px,6.2vw,96px)/.99 Georgia,serif;letter-spacing:-.055em;margin:24px 0}em{color:var(--wine)}p{max-width:46ch;color:#554f4b}button,.cta{border:none;background:var(--wine);color:white;padding:17px 24px;cursor:pointer;display:inline-block;font:bold 16px Arial;text-decoration:none;margin-top:14px}button:disabled{opacity:.6}
+figure{margin:0;background:#edeae4;position:relative;padding:6% 5% 4%}figure img{width:100%;aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply}figcaption button{padding:6px;margin:0;background:transparent;color:inherit;text-decoration:underline;font-size:14px}
+.services{border-block:1px solid #ccc5bb;grid-template-columns:repeat(3,1fr);align-items:start}h3{font-size:32px;margin:14px 0;letter-spacing:-.035em}h2{font-size:clamp(42px,5vw,74px)}#quote{align-items:start}form{gap:16px;padding:0}label{font-size:14px;min-width:0}input:not([type=checkbox]),textarea,select{width:100%;border:1px solid #c9c1b7;background:white;font:16px Arial;padding:13px;margin-top:6px;border-radius:0;color:inherit}
+.wide,button,output{grid-column:1/-1}footer{border-top:1px solid #ccc5bb;font-size:13px}output{color:var(--wine);font-weight:bold}
+@media(max-width:790px){section,.services{grid-template-columns:1fr;padding:38px 0;gap:26px}header a{font-size:14px}strong{font-size:19px}h1{font-size:clamp(46px,11vw,70px)}figure{padding:3% 5%}figure img{height:34vh}.services{gap:18px}h3{margin:6px 0}.services p{margin:6px 0}form{grid-template-columns:1fr}footer{flex-wrap:wrap;gap:12px}}
+</style>
+<header><strong><img src="/img/logo.png" width="21" alt="">BRAND-ER</strong><a href="#quote">Request pricing ↗</a></header>
+<main>
+<section><div><small>Korea &nbsp; / &nbsp; U.S. brand services</small>
+<h1>Small batches.<br><em>Your own fit.</em></h1>
+<p>Make your first run in South Korea with as few as 20 pieces on select styles. We source fabrics, develop patterns and make a sample for you to approve before production.</p>
+<p><b>Custom pricing consultations available.</b><br>Share your target cost per piece. We’ll explore fabrics, finishes and order sizes that could work for your budget.</p>
+<a class="cta" href="#quote">Get a custom quote &nbsp; ↗</a></div>
+<figure><img id="look" src="/img/zip-hoodie-black.webp" alt="Black striped zip hoodie"><figcaption><span id="caption">01 / 02 · Black zip hoodie</span><button id="switch" type="button">Next color →</button></figcaption></figure></section>
+<div class="services">
+<article><small>01 / Development</small><h3>Cut &amp; sew</h3><p>Start with a sketch or a reference piece. We’ll work through fabric weight, measurements and fit with you.</p></article>
+<article><small>02 / Team orders</small><h3>Print &amp; embroidery</h3><p>Choose ready-made blanks for staff uniforms, event tees or merch. Tell us where you want your artwork placed.</p></article>
+<article><small>03 / Finishing</small><h3>Labels &amp; packing</h3><p>Choose woven labels, hangtags and individual packaging. We check finished garments before dispatch.</p></article>
+</div>
+<section id="quote"><div><small>Pricing consultation / USD</small><h2>What are you<br><em>making?</em></h2>
+<p>Tell us what you have in mind. We’ll follow up by email with production options. If you’re unsure about pricing, leave the target cost blank.</p>
+<p>Minimums vary by style. Sample fees, shipping and import costs can affect your total.</p></div>
+<form method="post" action="/api/inquiries">
+<label>Name *<input required name="name" maxlength="80" autocomplete="name"></label>
+<label>Email *<input required type="email" name="email" maxlength="200" autocomplete="email"></label>
+<label>Brand or organization<input name="company" maxlength="120" autocomplete="organization"></label>
+<label>Service<select name="productionType"><option value="original">Custom cut &amp; sew</option><option value="print">Print or embroidery</option><option value="teamwear">Teamwear or uniforms</option><option value="undecided">Help me decide</option></select></label>
+<label>Garment *<input name="item" placeholder="e.g. Zip hoodie" required maxlength="100"></label>
+<label>Estimated quantity<input type="number" min="1" max="10000000" name="qty" placeholder="Pieces"></label>
+<label>Target price per piece (USD)<input type="number" min="0.01" step="0.01" max="100000" name="price" placeholder="Optional"></label>
+<label>Preferred delivery date<input type="date" name="date"></label>
+<label class="wide">Project details<textarea name="notes" rows="4" maxlength="2000" placeholder="Fabric, colors, sizes, delivery state or a link to your design"></textarea></label>
+<input type="text" name="website" hidden tabindex="-1" autocomplete="off">
+<label class="wide"><input type="checkbox" required> I agree that BRAND-ER in South Korea may store my details and email me about this request. For privacy questions, contact <a href="mailto:hasung03@gmail.com">hasung03@gmail.com</a>.</label>
+<button>Request a pricing consultation ↗</button><output role="status"></output>
+</form></section></main>
+<footer>© BRAND-ER &nbsp; / &nbsp; Hanam, South Korea <a href="https://brand-er.store">brand-er.store ↗</a></footer>
+<script>
+const $=s=>document.querySelector(s), form=$('form'), start=Date.now();
+let orange=false, key=crypto.randomUUID();
+$('#switch').onclick=()=>{
+ orange=!orange;
+ $('#look').src='/img/zip-hoodie-'+(orange?'orange':'black')+'.webp';
+ $('#look').alt=orange?'Orange zip hoodie, back print':'Black striped zip hoodie';
+ $('#caption').textContent=orange?'02 / 02 · Orange zip hoodie':'01 / 02 · Black zip hoodie';
+};
+form.onsubmit=async e=>{
+ e.preventDefault();
+ const v=Object.fromEntries(new FormData(form)), button=$('form button'), status=$('output');
+ if(button.disabled)return;
+ if(!v.name.trim()||!v.item.trim()){status.value='Please enter your name and garment.';return}
+ const message=['[US] Pricing consultation','Item: '+v.item.trim(),'Quantity: '+(v.qty||'TBD'),'Budget: '+(v.price?'USD '+v.price+' per piece':'Open to suggestions'),'Delivery: '+(v.date||'Flexible'),v.notes.trim()].join('\n');
+ const body=new FormData();
+ body.set('payload',JSON.stringify({submissionKey:key,name:v.name,email:v.email,company:v.company,productionType:v.productionType,message,website:v.website,privacyConsent:true,trackingConsent:false,attribution:{landing_url:location.origin+'/us.html'},elapsedMs:Date.now()-start}));
+ button.disabled=true;status.value='Sending…';
+ try{
+ const res=await fetch('/api/inquiries',{method:'POST',body,signal:AbortSignal.timeout(30000)});
+ if(!res.ok||!(await res.json()).ok)throw Error();
+ form.reset();button.hidden=true;button.style.display='none';status.value='Thanks! We received your request and will follow up by email.';
+ }catch{button.disabled=false;status.value='We couldn’t confirm receipt. Please try again in a moment.'}
+};
+</script></html>

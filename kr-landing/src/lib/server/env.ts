@@ -1,0 +1,18 @@
+// 서버 전용 환경변수. 클라이언트 컴포넌트에서 import 하지 말 것.
+import "server-only";
+
+export const serverEnv = {
+  supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
+  serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
+  metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "",
+  metaCapiToken: process.env.META_CAPI_ACCESS_TOKEN ?? "",
+  metaCapiTestCode: process.env.META_CAPI_TEST_EVENT_CODE ?? "",
+  notifyWebhook: process.env.INQUIRY_NOTIFY_WEBHOOK_URL ?? "",
+  resendKey: process.env.RESEND_API_KEY ?? "",
+  notifyTo: process.env.INQUIRY_NOTIFY_EMAIL_TO ?? "",
+  notifyFrom: process.env.INQUIRY_NOTIFY_EMAIL_FROM ?? "",
+  ipSalt: process.env.IP_HASH_SALT ?? "",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? ""
+};
+
+export const isDbConfigured = () => Boolean(serverEnv.supabaseUrl && serverEnv.serviceRoleKey);

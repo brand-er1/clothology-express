@@ -334,6 +334,31 @@ await check("管理者: 一覧・検索/フィルター・詳細・添付画像�
   await ctx.close();
 });
 
+await check("관리자 「구글 시트」: 연결 확인 성공, 빠진 문의만 다시 보내기, 비로그인·비관리자 API 거부", async () => {
+  assert((await fetch(`${APP}/api/admin/sheet`, { method: "POST", body: JSON.stringify({ action: "check" }) })).status === 401, "비로그인 허용");
+  const staffTok = await fetch(`http://127.0.0.1:${MOCK_PORT}/auth/v1/token?grant_type=password`, { method: "POST", headers: { apikey: KEYS.anon, "content-type": "application/json" }, body: JSON.stringify({ email: USERS.staff.email, password: USERS.staff.password }) }).then((r) => r.json());
+  assert((await fetch(`${APP}/api/admin/sheet`, { method: "POST", headers: { authorization: `Bearer ${staffTok.access_token}` }, body: JSON.stringify({ action: "sync" }) })).status === 403, "비관리자 허용");
+  const g = mock.state.sheet; const head = g[0]; const idCol = head.indexOf("접수 ID");
+  const idx = g.findIndex((r) => r[idCol] === saved.id); assert(idx > 0, "시트에 메인 행 없음");
+  g.splice(idx, 1); // 연동 전에 들어온 문의처럼 시트에서 빠진 상태를 만든다
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } }); const p = await ctx.newPage();
+  await p.goto(`${APP}/admin`, { waitUntil: "networkidle" });
+  await p.fill("#ad-email", USERS.admin.email); await p.fill("#ad-pw", USERS.admin.password); await p.getByRole("button", { name: "로그인" }).click();
+  await p.getByRole("button", { name: "구글 시트" }).click();
+  await p.getByRole("button", { name: /연결 확인/ }).click();
+  await p.getByText("연결 성공").waitFor({ timeout: 8000 });
+  assert(String(g.at(-1)[idCol]).startsWith("connection-test-"), "연결 확인 행 없음");
+  const before = g.length;
+  await p.getByRole("button", { name: "기존 문의 시트로 보내기" }).click();
+  await p.getByText(/새로 추가/).waitFor({ timeout: 10000 });
+  const txt = await p.locator('[role="status"]').innerText();
+  assert(/새로 추가 1 /.test(txt) && g.length === before + 1 && g.at(-1)[idCol] === saved.id, "다시 보내기 결과: " + txt);
+  await p.getByRole("button", { name: "기존 문의 시트로 보내기" }).click(); await p.waitForTimeout(1500);
+  assert(/새로 추가 0 /.test(await p.locator('[role="status"]').innerText()) && g.length === before + 1, "두 번 누르면 중복 추가됨");
+  await p.screenshot({ path: path.join(OUT, "admin-sheet.png") });
+  await ctx.close();
+});
+
 console.log("\n[その他]");
 await check("プライバシーポリシー(越境移転・Cookie)・robots・sitemap・OG", async () => {
   const html = await (await fetch(`${APP}/privacy`)).text();

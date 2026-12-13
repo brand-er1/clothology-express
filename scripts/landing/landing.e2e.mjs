@@ -113,7 +113,7 @@ try {
     assert.equal(await page.isVisible("#results"), false, "검증 전 성과는 숨김");
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
     assert.equal(await page.locator(".item").count(), 10);
-    assert.equal(await page.locator(".svc").count(), 8);
+    assert.equal(await page.locator(".svc").count(), 7);
     assert.equal(await page.locator(".steps li").count(), 6);
     assert.equal(await page.locator(".faq details").count(), 9);
     assert.deepEqual(log.errors, []);

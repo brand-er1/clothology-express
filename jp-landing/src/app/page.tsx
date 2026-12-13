@@ -39,6 +39,12 @@ const STEP_ICONS = [
   <path key="6" d="M6 20h32v24H6z M38 28h10l8 8v8H38 M14 48a4 4 0 1 0 0 .1 M46 48a4 4 0 1 0 0 .1" />
 ];
 
+const PROCESS: { img: string; step: string; t: string; d: string; alt: string }[] = [
+  { img: "process-quote", step: "STEP 02", t: "お見積もり", d: "アイテム・数量・生地・加工内容をもとに、制作費用をご案内します。", alt: "オンラインで制作見積もりを依頼する画面" },
+  { img: "process-pattern", step: "STEP 04", t: "パターン・サンプル制作", d: "パターンを作成し、サンプルでシルエットや仕上がりを確認します。", alt: "パターン作業とサンプルジャケットが並ぶ作業室" },
+  { img: "process-qc", step: "STEP 05–06", t: "検品・梱包・発送", d: "縫製・サイズ・副資材などを検品し、梱包して日本へお届けします。", alt: "完成したジャケットを検品している様子" }
+];
+
 const BEFORE = ["生地屋", "副資材店", "パターン室", "サンプル室", "縫製工場", "プリント・刺繍工場"];
 
 export default function Page() {
@@ -205,8 +211,8 @@ export default function Page() {
           <div className="wrap">
             <p className="label">Items</p>
             <div className="mt-4 grid gap-6 md:grid-cols-2 md:items-end">
-              <h2 className="h2">制作できるアイテム</h2>
-              <p className="lead">アイテムを選ぶと、お問い合わせフォームに自動で反映されます。ここにないアイテムもお気軽にご相談ください。</p>
+              <h2 className="h2">アパレルの<br className="md:hidden" />全カテゴリーに対応</h2>
+              <p className="lead">トップスからボトムス、アウター、ユニフォームまで制作できます。アイテムを選ぶと、お問い合わせフォームに自動で反映されます。</p>
             </div>
             <ItemGrid />
           </div>
@@ -236,6 +242,30 @@ export default function Page() {
                 </figure>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* PROCESS */}
+        <section className="border-t border-line bg-ivory py-20 md:py-28" id="process">
+          <div className="wrap">
+            <p className="label">Process</p>
+            <div className="mt-4 grid gap-6 md:grid-cols-2 md:items-end">
+              <h2 className="h2">見積もりから検品まで、<br />担当者がつなぎます</h2>
+              <p className="lead">お見積もり、パターン・サンプル、検品・梱包まで。工程ごとに担当者が確認しながら進めます。</p>
+            </div>
+            <div className={`mt-12 grid gap-px border border-line bg-line sm:grid-cols-2 ${PROCESS.length >= 4 ? "lg:grid-cols-4" : "lg:grid-cols-3"}`}>
+              {PROCESS.map((p) => (
+                <figure key={p.img} className="m-0 bg-white">
+                  <div className="relative aspect-[4/3]"><Image src={`/img/${p.img}.webp`} alt={p.alt} fill sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 400px" className="object-cover" /></div>
+                  <figcaption className="px-5 py-5">
+                    <span className="font-en text-[11px] tracking-[0.18em] text-burgundy">{p.step}</span>
+                    <span className="mt-1.5 block text-[16px] font-bold">{p.t}</span>
+                    <span className="mt-2 block text-[13px] leading-[1.8] text-sub">{p.d}</span>
+                  </figcaption>
+                </figure>
+              ))}
+            </div>
+            <p className="mt-4 text-[12px] text-sub">※ 写真はイメージです。</p>
           </div>
         </section>
 

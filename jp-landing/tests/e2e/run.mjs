@@ -72,7 +72,7 @@ for (const [label, opts] of [["PC 1440", { viewport: { width: 1440, height: 900 
     const ctx = await browser.newContext(opts); await stubs(ctx); const p = await ctx.newPage();
     const errs = []; p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
     await p.goto(APP, { waitUntil: "networkidle" });
-    for (const id of ["problem", "services", "items", "works", "flow", "contact", "faq"]) assert(await p.locator(`#${id}`).count() === 1, `#${id} がない`);
+    for (const id of ["problem", "services", "items", "works", "process", "flow", "contact", "faq"]) assert(await p.locator(`#${id}`).count() === 1, `#${id} がない`);
     assert(await p.locator("h1").innerText().then((t) => t.includes("韓国のものづくり")), "h1");
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "横スクロールあり");
     assert(!(await p.content()).includes("クラウドファンディング"), "クラウドファンディングの記載がある");

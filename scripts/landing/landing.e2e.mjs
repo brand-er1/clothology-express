@@ -139,11 +139,11 @@ try {
     await q.locator("summary").click(); assert.equal(await q.evaluate((d) => d.open), true);
     await q.locator("summary").click(); assert.equal(await q.evaluate((d) => d.open), false);
   });
-  await check("포트폴리오: 8개 + 더 보기(19), 완성 제품 12개, 샘플 탭은 '준비 중' 안내(가짜 사례 없음)", async () => {
+  await check("포트폴리오: 8개 + 더 보기(21), 완성 제품 14개, 샘플 탭은 '준비 중' 안내(가짜 사례 없음)", async () => {
     assert.equal(await page.locator("#pfList .work").count(), 8);
-    await page.click("[data-pfmore]"); assert.equal(await page.locator("#pfList .work").count(), 19);
+    await page.click("[data-pfmore]"); assert.equal(await page.locator("#pfList .work").count(), 21);
     await page.click('[data-pf="product"]'); assert.equal(await page.locator("#pfList .work").count(), 8);
-    await page.click("[data-pfmore]"); assert.equal(await page.locator("#pfList .work").count(), 12);
+    await page.click("[data-pfmore]"); assert.equal(await page.locator("#pfList .work").count(), 14);
     await page.click('[data-pf="sample"]'); assert.equal(await page.locator("#pfList .work").count(), 0); assert.ok(await page.isVisible("#pfList .empty"));
     await page.click('[data-pf="all"]');
   });

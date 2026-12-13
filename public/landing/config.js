@@ -49,6 +49,8 @@ window.BRANDER_LANDING = {
     { cat: "fabric", img: "f-denim", title: "데님", note: "팬츠 · 자켓용 원단" },
     { cat: "fabric", img: "f-nylon", title: "우븐 나일론", note: "아우터 · 기능성 원단" },
     { cat: "fabric", img: "f-rib", title: "코튼 리브", note: "시보리 · 이너용 원단" },
+    { cat: "product", img: "h-stripe-black", hd: true, title: "스트라이프 후드집업 (블랙)", note: "후드집업 · 아이 패치" },
+    { cat: "product", img: "h-stripe-orange", hd: true, title: "스트라이프 후드집업 (오렌지)", note: "후드집업 · 뒷면 스텐실 프린트" },
     { cat: "product", img: "p-leather", hd: true, fit: true, title: "버건디 레더 재킷", note: "자켓" },
     { cat: "product", img: "p-work", hd: true, fit: true, title: "워크 재킷", note: "자켓" },
     { cat: "product", img: "p-hood", hd: true, fit: true, title: "후드 풀오버", note: "후드티" },

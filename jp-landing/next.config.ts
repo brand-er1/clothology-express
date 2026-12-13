@@ -14,6 +14,13 @@ const nextConfig: NextConfig = {
   eslint: { ignoreDuringBuilds: true }, // 親リポジトリ(Vite)の ESLint 設定を読み込ませない。型チェックは tsc で実施
   poweredByHeader: false,
   images: { formats: ["image/avif", "image/webp"], deviceSizes: [390, 640, 828, 1080, 1440, 1920] },
+  async rewrites() {
+    return { beforeFiles: [{
+      source: "/",
+      has: [{ type: "host" as const, value: "brander-us[.]vercel[.]app" }],
+      destination: "/us.html"
+    }], afterFiles: [], fallback: [] };
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },

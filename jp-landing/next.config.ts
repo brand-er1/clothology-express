@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
       source: "/",
       has: [{ type: "host" as const, value: "brander-us[.]vercel[.]app" }],
       destination: "/us.html"
-    }] };
+    }], afterFiles: [], fallback: [] };
   },
   async headers() {
     return [

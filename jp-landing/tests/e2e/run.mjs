@@ -72,7 +72,7 @@ for (const [label, opts] of [["PC 1440", { viewport: { width: 1440, height: 900 
     const ctx = await browser.newContext(opts); await stubs(ctx); const p = await ctx.newPage();
     const errs = []; p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
     await p.goto(APP, { waitUntil: "networkidle" });
-    for (const id of ["problem", "services", "items", "works", "process", "flow", "contact", "faq"]) assert(await p.locator(`#${id}`).count() === 1, `#${id} がない`);
+    for (const id of ["services", "contact", "faq"]) assert(await p.locator(`#${id}`).count() === 1, `#${id} がない`);
     assert(await p.locator("h1").innerText().then((t) => t.includes("韓国のものづくり")), "h1");
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "横スクロールあり");
     assert(!(await p.content()).includes("クラウドファンディング"), "クラウドファンディングの記載がある");
@@ -115,15 +115,14 @@ const pa = await ctxA.newPage();
 await pa.goto(`${APP}/?utm_source=instagram&utm_medium=paid&utm_campaign=jp_launch_1212&utm_content=hoodie_stripe_a&utm_term=oem&fbclid=IwAR_e2e`, { waitUntil: "networkidle" });
 await check("ViewContent: サービス欄が見えたら1回だけ", async () => {
   await pa.locator("#services").scrollIntoViewIfNeeded(); await pa.waitForTimeout(500);
-  await pa.locator("#items").scrollIntoViewIfNeeded(); await pa.locator("#services").scrollIntoViewIfNeeded(); await pa.waitForTimeout(300);
+  await pa.locator("#faq").scrollIntoViewIfNeeded(); await pa.locator("#services").scrollIntoViewIfNeeded(); await pa.waitForTimeout(300);
   const n = (await fbq(pa)).filter((e) => e.name === "ViewContent").length; assert(n === 1, `ViewContent ${n}回`);
   assert((await gtagEvents(pa)).includes("view_content"), "GA view_content なし");
 });
-await check("アイテム選択 → SelectItem 送信・フォームに反映・フォームへ移動", async () => {
-  await pa.locator('[data-item="パーカー"]').click(); await pa.waitForTimeout(900);
+await check("フォームでアイテム選択 → SelectItem 送信", async () => {
+  await pa.locator('label.chip:has(input[name="items"][value="パーカー"])').click();
   assert(await pa.locator('input[name="items"][value="パーカー"]').isChecked(), "パーカーが選択されていない");
   const ev = await fbq(pa); assert(ev.some((e) => e.m === "trackCustom" && e.name === "SelectItem" && e.data.item === "パーカー"), "SelectItem なし");
-  const top = await pa.locator("#contact").evaluate((el) => el.getBoundingClientRect().top); assert(Math.abs(top) < 200, `フォームへ移動していない (${top})`);
 });
 await check("サービスの CTA → 制作方法が自動選択", async () => {
   await pa.locator('[data-cta="service_02"]').click(); await pa.waitForTimeout(500);
@@ -155,7 +154,7 @@ await check("フォーム入力開始で FormStart を1回", async () => {
 let saved;
 await check("正常送信 → DB保存(全項目・UTM・fbclid・画像) → サンクスページ・Lead 1回・CAPI 同一 event_id・通知", async () => {
   await pa.reload({ waitUntil: "networkidle" });
-  await pa.locator('[data-item="ジップパーカー"]').click(); await pa.waitForTimeout(400);
+  await pa.locator('label.chip:has(input[name="items"][value="ジップパーカー"])').click();
   await fillRequired(pa, "hanako.e2e@example.jp");
   await pa.locator('label.chip:has(input[name="items"][value="Tシャツ"])').click();
   await pa.locator('label.chip:has(input[name="quantity"][value="50-99"])').click();

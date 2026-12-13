@@ -156,7 +156,7 @@ export function InquiryForm({ lineSlot }: { lineSlot?: React.ReactNode }) {
           <div className="grid grid-cols-3 gap-2">
             {ITEMS.map((it) => (
               <label key={it} className="chip"><input type="checkbox" name="items" value={it} checked={items.includes(it)}
-                onChange={(e) => setItems((cur) => (e.target.checked ? [...cur, it] : cur.filter((x) => x !== it)))} /><span>{it}</span></label>
+                onChange={(e) => { const on = e.target.checked; setItems((cur) => (on ? [...cur, it] : cur.filter((x) => x !== it))); if (on) track("SelectItem", { item: it, location: "form" }); }} /><span>{it}</span></label>
             ))}
           </div>
         </fieldset>

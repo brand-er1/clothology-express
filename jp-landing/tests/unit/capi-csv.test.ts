@@ -26,3 +26,13 @@ test("CSV: 数式インジェクション対策とエスケープ", () => {
   assert.ok(line.startsWith("2026-12-13 09:00:00,견적 발송,山田,"));
   assert.ok(line.includes("단체복·유니폼") && line.includes("Tシャツ / パーカー") && line.includes("50〜99着") && line.includes("'-こんにちは"));
 });
+
+test("구글 시트 행: 머리글과 같은 길이·KST 일시·라벨 변환", async () => {
+  const { buildSheetRow, sheetHeaders } = await import("../../src/lib/server/sheet-row.ts");
+  const row = { name: "山田", company: null, email: "a@b.jp", phone: "090-1111-2222", line_id: "yamada", instagram: null, production_type: "teamwear", items: ["Tシャツ", "パーカー"], quantity: "50-99", budget: "undecided", desired_delivery: null, message: "hi", attachments: [{}, {}], traffic_source: "直接", utm_content: "ad_a", tracking_consent: true, is_test: false };
+  const h = sheetHeaders(); const r = buildSheetRow(row, "id-1", new Date("2026-12-13T00:00:00Z"));
+  assert.equal(r.length, h.length);
+  const v = (n: string) => r[h.indexOf(n)];
+  assert.equal(v("접수일시(KST)"), "2026-12-13 09:00:00"); assert.equal(v("제작 방식"), "단체복·유니폼"); assert.equal(v("아이템"), "Tシャツ / パーカー");
+  assert.equal(v("수량"), "50〜99着"); assert.equal(v("첨부 수"), "2"); assert.equal(v("추적 동의"), "Y"); assert.equal(v("접수 ID"), "id-1"); assert.equal(v("브랜드·회사"), "");
+});

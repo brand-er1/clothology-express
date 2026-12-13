@@ -1,9 +1,11 @@
 // e2e 用の最小 Supabase モック (PostgREST / Storage / Auth) + Meta CAPI・通知 Webhook の受け口。
 // RLS の挙動(service_role は全権、管理者は閲覧と status/admin_memo 更新のみ、それ以外は 0 件)も再現する。
+import { fakeSheet, loadAppsScript } from "./fake-apps-script.mjs";
 import http from "node:http";
 import { randomUUID } from "node:crypto";
 
 export const KEYS = { anon: "anon-test-key", service: "service-test-key" };
+export const SHEET_SECRET = "sheet-secret-e2e";
 export const USERS = {
   admin: { id: "11111111-1111-4111-8111-111111111111", email: "admin@brander.test", password: "admin-pass-123" },
   staff: { id: "22222222-2222-4222-8222-222222222222", email: "staff@brander.test", password: "staff-pass-123" }
@@ -13,6 +15,8 @@ const PNG = Buffer.from("89504e470d0a1a0a0000000d4948445200000001000000010806000
 
 export function startMock(port) {
   const state = { rows: [], files: new Map(), capi: [], hooks: [], patches: [], failInsert: false, log: [] };
+  // 구글 시트: Code.gs 를 가짜 시트 위에서 실제로 실행. 실제 Apps Script 처럼 POST → 302 → GET 으로 결과를 돌려준다
+  const fake = fakeSheet(); const doPost = loadAppsScript({ secret: SHEET_SECRET, sheet: fake.sheet }); state.sheet = fake.grid; const echo = new Map();
   const tokens = new Map(); // access_token -> user
 
   const who = (req) => {
@@ -141,6 +145,8 @@ export function startMock(port) {
 
     // ---- Meta CAPI / 通知 Webhook
     if (p.startsWith("/graph/")) { state.capi.push({ path: p, query: Object.fromEntries(url.searchParams), body: JSON.parse((await body(req)).toString()) }); return send(res, 200, { events_received: 1 }); }
+    if (p === "/sheet" && req.method === "POST") { const t = randomUUID(); echo.set(t, doPost((await body(req)).toString())); res.writeHead(302, { location: `/sheet-echo?t=${t}` }); return res.end(); }
+    if (p === "/sheet-echo") { const t = new URL(req.url, "http://x").searchParams.get("t"); return send(res, 200, echo.get(t) ?? { ok: false }); }
     if (p === "/hook") { state.hooks.push(JSON.parse((await body(req)).toString())); return send(res, 200, { ok: true }); }
     send(res, 404, { message: "not mocked: " + p });
   });

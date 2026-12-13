@@ -78,6 +78,24 @@ npm run dev                  # http://localhost:3100
 2. 위 표의 환경변수를 입력합니다(Production / Preview).
 3. 배포 후 원하면 도메인(예: `jp.brand-er.store`)을 연결합니다. 그다음 `NEXT_PUBLIC_SITE_URL`을 맞추고 재배포합니다.
 
+## 구글 시트 연동 (「일본 고객」 시트)
+
+새 문의가 DB에 저장되면, 같은 내용을 구글 시트 맨 아래 행에 자동으로 추가합니다. (관리자 화면에서 바꾼 상태·메모는 시트에 반영되지 않습니다. 시트는 접수 기록용입니다.)
+
+1. 시트를 열고 [확장 프로그램] → [Apps Script] → `google-sheet/Code.gs` 내용을 통째로 붙여넣고 저장
+2. ⚙️ [프로젝트 설정] → [스크립트 속성] → 속성 추가: 이름 `SHARED_SECRET`, 값은 길고 무작위한 문자열
+3. [배포] → [새 배포] → 유형 「웹 앱」, 실행 계정 「나」, 액세스 권한 「모든 사용자」 → 배포 → 권한 허용
+4. Vercel(일본 프로젝트) → Settings → Environment Variables
+   - `GOOGLE_SHEET_WEBHOOK_URL` = 3번에서 나온 웹 앱 URL (`https://script.google.com/macros/s/…/exec`)
+   - `GOOGLE_SHEET_WEBHOOK_SECRET` = 2번의 값
+   → Deployments 에서 Redeploy
+5. 확인: `https://brander-jp.vercel.app/?test=1` 에서 신청 → 시트에 「테스트=Y」 행이 생기면 완료
+
+- 1행이 비어 있으면 머리글을 자동으로 씁니다. 기존 행은 지우거나 덮어쓰지 않습니다.
+- 같은 접수 ID는 두 번 추가하지 않습니다. 비밀키가 없는 요청은 거부합니다.
+- 시트 기록이 실패해도 문의 저장·Lead 이벤트에는 영향이 없습니다(관리자 화면·CSV에는 항상 남음).
+- `Code.gs` 를 고친 뒤에는 [배포] → [배포 관리] → 수정 → 버전 「새 버전」으로 다시 배포해야 반영됩니다.
+
 ## 광고 측정
 
 | 이벤트 | Meta | GA4 | 시점 |

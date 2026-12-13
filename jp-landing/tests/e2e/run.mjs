@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import path from "node:path";
 import fs from "node:fs";
-import { startMock, KEYS, USERS } from "./mock-supabase.mjs";
+import { startMock, KEYS, USERS, SHEET_SECRET } from "./mock-supabase.mjs";
 
 const require = createRequire(import.meta.url);
 const { chromium, devices } = require("playwright");
@@ -30,7 +30,9 @@ const env = {
   META_CAPI_ACCESS_TOKEN: "capi-test-token",
   META_GRAPH_BASE: `http://127.0.0.1:${MOCK_PORT}/graph`,
   INQUIRY_NOTIFY_WEBHOOK_URL: `http://127.0.0.1:${MOCK_PORT}/hook`,
-  IP_HASH_SALT: "e2e-salt"
+  IP_HASH_SALT: "e2e-salt",
+  GOOGLE_SHEET_WEBHOOK_URL: `http://127.0.0.1:${MOCK_PORT}/sheet`,
+  GOOGLE_SHEET_WEBHOOK_SECRET: SHEET_SECRET
 };
 
 let pass = 0, fail = 0;
@@ -257,6 +259,24 @@ await check("anon キーではお問い合わせを読めない・書けない(R
   assert(Array.isArray(r) && r.length === 0, "anon で読めた");
   const w = await fetch(`http://127.0.0.1:${MOCK_PORT}/rest/v1/jp_inquiries`, { method: "POST", headers: { ...h, "content-type": "application/json" }, body: "{}" });
   assert(w.status >= 400, "anon で書けた");
+});
+
+await check("구글 시트: 머리글 1번 + 저장된 문의마다 1행(중복 없음·테스트 표시·수식 방지), 비밀키 틀리면 거부", async () => {
+  const g = mock.state.sheet; const head = g[0];
+  assert(head[0] === "접수일시(KST)" && head.at(-1) === "접수 ID" && head.includes("이메일") && head.includes("utm_content"), "머리글 " + head);
+  const col = (n) => head.indexOf(n);
+  const body = g.slice(1).filter((r) => r.some((v) => v !== ""));
+  assert(body.length === mock.state.rows.length, `시트 ${body.length}행 / DB ${mock.state.rows.length}행`);
+  const ids = body.map((r) => r[col("접수 ID")]); assert(new Set(ids).size === ids.length, "같은 접수 ID 중복");
+  const main = body.find((r) => r[col("이메일")] === "hanako.e2e@example.jp");
+  assert(main && main[col("이름")] === "山田 花子" && main[col("utm_content")] === "hoodie_stripe_a" && main[col("제작 방식")] === "오리지널 자체제작" && main[col("전화")] === "090-1234-5678" && main[col("첨부 수")] === "1", "행 내용 " + JSON.stringify(main));
+  assert(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(main[0]), "접수일시 형식");
+  assert(body.find((r) => r[col("이메일")] === "test.e2e@example.jp")?.[col("테스트")] === "Y", "테스트 표시");
+  const n0 = g.length;
+  const bad = await fetch(`http://127.0.0.1:${MOCK_PORT}/sheet`, { method: "POST", body: JSON.stringify({ secret: "wrong", id: "x", headers: ["접수 ID"], row: ["x"] }) }).then((r) => r.json());
+  assert(bad.ok === false && g.length === n0, "비밀키 없이 기록됨");
+  const inj = await fetch(`http://127.0.0.1:${MOCK_PORT}/sheet`, { method: "POST", body: JSON.stringify({ secret: SHEET_SECRET, id: "inj-1", headers: ["이름", "접수 ID"], row: ["=IMPORTXML(1)", "inj-1"] }) }).then((r) => r.json());
+  assert(inj.ok && g.at(-1)[col("이름")] === "'=IMPORTXML(1)", "수식 방지 " + JSON.stringify(g.at(-1)));
 });
 
 console.log("\n[管理画面]");

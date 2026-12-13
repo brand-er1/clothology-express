@@ -12,6 +12,8 @@ export const serverEnv = {
   notifyTo: process.env.INQUIRY_NOTIFY_EMAIL_TO ?? "",
   notifyFrom: process.env.INQUIRY_NOTIFY_EMAIL_FROM ?? "",
   ipSalt: process.env.IP_HASH_SALT ?? "",
+  sheetWebhookUrl: process.env.GOOGLE_SHEET_WEBHOOK_URL ?? "",
+  sheetWebhookSecret: process.env.GOOGLE_SHEET_WEBHOOK_SECRET ?? "",
   siteUrl: process.env.NEXT_PUBLIC_SITE_URL ?? ""
 };
 

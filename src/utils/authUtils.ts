@@ -2,6 +2,9 @@ import { supabase } from "@/lib/supabase";
 import { toast } from "@/components/ui/use-toast";
 import { getAppUrl } from "@/utils/appUrl";
 import type { Session } from "@supabase/supabase-js";
+import { getNaverLoginUrl } from "@/utils/naverAuth";
+
+export type SocialProvider = "google" | "kakao" | "naver";
 
 export const checkEmailAvailability = async (email: string) => {
   const trimmedEmail = email.trim().replace(/\n/g, '');
@@ -148,9 +151,9 @@ export const getSocialLoginUrl = async (provider: 'google' | 'kakao'): Promise<s
 };
 
 // Helper function to open a social login popup
-export const openSocialLoginPopup = async (provider: 'google' | 'kakao'): Promise<Window | null> => {
+export const openSocialLoginPopup = async (provider: SocialProvider): Promise<Window | null> => {
   try {
-    const url = await getSocialLoginUrl(provider);
+    const url = provider === 'naver' ? await getNaverLoginUrl() : await getSocialLoginUrl(provider);
     console.log("Opening social login popup with URL:", url);
     
     const width = 600;
@@ -167,7 +170,7 @@ export const openSocialLoginPopup = async (provider: 'google' | 'kakao'): Promis
     console.error("Error opening social login popup:", error);
     toast({
       title: "소셜 로그인 오류",
-      description: "로그인 창을 열 수 없습니다. 잠시 후 다시 시도해주세요.",
+      description: error instanceof Error && error.message ? error.message : "로그인 창을 열 수 없습니다. 잠시 후 다시 시도해주세요.",
       variant: "destructive",
     });
     return null;

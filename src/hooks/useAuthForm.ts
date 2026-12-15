@@ -11,12 +11,19 @@ import {
   openSocialLoginPopup,
   refreshSessionAfterSocialLogin,
   AuthMessage,
+  type SocialProvider,
   isInIframe
 } from "@/utils/authUtils";
 import { handleLogin } from "@/utils/loginUtils";
 import { getAppUrl } from "@/utils/appUrl";
 import { formatMobilePhone, MOBILE_PHONE_ERROR, normalizeMobilePhone } from "@/utils/phone";
 import { getAccountLandingPath, syncAccountTypeToProfile, type AccountType } from "@/utils/accountRouting";
+
+const SOCIAL_PROVIDER_LABELS: Record<SocialProvider, string> = {
+  kakao: "카카오",
+  google: "Google",
+  naver: "네이버",
+};
 
 export const useAuthForm = () => {
   const [isLoading, setIsLoading] = useState(false);
@@ -101,7 +108,7 @@ export const useAuthForm = () => {
     setIsUsernameAvailable(result);
   };
 
-  const handleSocialLogin = async (provider: 'kakao' | 'google') => {
+  const handleSocialLogin = async (provider: SocialProvider) => {
     try {
       setIsLoading(true);
       
@@ -113,7 +120,7 @@ export const useAuthForm = () => {
       }
       
       toast({
-        title: `${provider === 'kakao' ? '카카오' : 'Google'} 로그인`,
+        title: `${SOCIAL_PROVIDER_LABELS[provider]} 로그인`,
         description: "로그인 창이 열렸습니다. 진행해주세요.",
       });
       

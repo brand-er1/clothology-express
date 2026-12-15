@@ -9,6 +9,7 @@ import Auth from './pages/Auth';
 import Profile from './pages/Profile';
 import { AuthGuard } from './components/auth/AuthGuard';
 import AuthCallback from './pages/AuthCallback';
+import NaverAuthCallback from './pages/NaverAuthCallback';
 import Customize from './pages/Customize';
 import Orders from './pages/Orders';
 import Fundings from './pages/Fundings';
@@ -158,6 +159,7 @@ function App() {
             <Route path="/index.html" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
+            <Route path="/auth/naver/callback" element={<NaverAuthCallback />} />
             <Route path="/profile" element={<AuthGuard><Profile /></AuthGuard>} />
             <Route path="/my-brand" element={<AuthGuard requiredAccountType="seller"><MyBrand /></AuthGuard>} />
             <Route path="/brands/:brandId" element={<BrandProfile />} />

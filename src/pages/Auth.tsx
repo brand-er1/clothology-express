@@ -204,6 +204,25 @@ const Auth = () => {
                     </svg>
                     Google로 시작하기
                   </Button>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="h-12 rounded-full border-0 bg-[#03C75A] text-white hover:bg-[#03C75A]/90 hover:text-white"
+                    onClick={() => handleSocialLogin('naver')}
+                    disabled={isLoading}
+                  >
+                    <svg
+                      className="w-4 h-4 mr-2"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                      xmlns="http://www.w3.org/2000/svg"
+                      aria-hidden="true"
+                    >
+                      <path d="M16.27 12.84 7.46 0H0v24h7.73V11.16L16.54 24H24V0h-7.73z" />
+                    </svg>
+                    네이버로 시작하기
+                  </Button>
                 </div>
                 </>
               )}

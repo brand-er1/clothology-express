@@ -180,6 +180,8 @@ await check("正常送信 → DB保存(全項目・UTM・fbclid・画像) → �
   assert(String(saved.fbc).startsWith("fb.1.") && saved.fbc.endsWith("IwAR_e2e"), "fbc " + saved.fbc);
   const leads = (await fbq(pa)).filter((e) => e.name === "Lead");
   assert(leads.length === 1 && leads[0].opt?.eventID === saved.submission_key, "Lead/eventID " + JSON.stringify(leads));
+  const crs = (await fbq(pa)).filter((e) => e.name === "CompleteRegistration");
+  assert(crs.length === 1 && crs[0].m === "track", "CompleteRegistration " + JSON.stringify(crs));
   assert(mock.state.capi.length === 1, "CAPI 呼び出し " + mock.state.capi.length);
   const ce = mock.state.capi[0].body.data[0];
   assert(ce.event_name === "Lead" && ce.event_id === saved.submission_key && ce.user_data.em?.[0]?.length === 64 && !JSON.stringify(ce).includes("hanako.e2e"), "CAPI イベント");
@@ -191,7 +193,7 @@ await check("正常送信 → DB保存(全項目・UTM・fbclid・画像) → �
 });
 await check("サンクスページを再読み込み・戻るで Lead を再送しない", async () => {
   await pa.reload({ waitUntil: "networkidle" }); await pa.waitForTimeout(400);
-  const n = (await fbq(pa)).filter((e) => e.name === "Lead").length; assert(n === 0, "再読み込みで Lead");
+  const n = (await fbq(pa)).filter((e) => e.name === "Lead" || e.name === "CompleteRegistration").length; assert(n === 0, "再読み込みで Lead");
 });
 await check("同じメールで再送信 → 重複扱い(行を増やさない・Lead なし)", async () => {
   await pa.goto(APP, { waitUntil: "networkidle" });
@@ -200,7 +202,7 @@ await check("同じメールで再送信 → 重複扱い(行を増やさない�
   await pa.waitForTimeout(500);
   assert(mock.state.rows.length === 1, "行が増えた");
   assert((await pa.locator("main").innerText()).includes("すでに受け付けて"), "重複の案内なし");
-  assert((await fbq(pa)).filter((e) => e.name === "Lead").length === 0, "重複で Lead");
+  assert((await fbq(pa)).filter((e) => e.name === "Lead" || e.name === "CompleteRegistration").length === 0, "重複で Lead");
 });
 await ctxA.close();
 

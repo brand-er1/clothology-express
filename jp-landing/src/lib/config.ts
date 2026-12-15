@@ -1,7 +1,7 @@
 // ブラウザに公開してよい設定 (Vercel の環境変数 NEXT_PUBLIC_*)
 export const siteConfig = {
   siteUrl: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3100").replace(/\/$/, ""),
-  metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID || "",
+  metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID || "1216696009252721", // BRAND-ER 일본 랜딩 Meta 픽셀
   ga4Id: process.env.NEXT_PUBLIC_GA4_ID || "",
   lineUrl: process.env.NEXT_PUBLIC_LINE_URL || "",
   lineId: process.env.NEXT_PUBLIC_LINE_ID || "",

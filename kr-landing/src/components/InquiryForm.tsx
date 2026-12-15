@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BUDGETS, DELIVERIES, ITEMS, MAX_IMAGES, PRODUCTION_TYPES, QUANTITIES, normalizePhone } from "@/lib/inquiry";
 import { getCookie, readAttribution } from "@/lib/attribution";
-import { getConsent, track, trackLeadOnce } from "@/lib/tracking";
+import { trackingAllowed, track, trackLeadOnce } from "@/lib/tracking";
 import type { Preset } from "./Cta";
 
 type Img = { name: string; blob: Blob; preview: string };
@@ -86,7 +86,7 @@ export function InquiryForm() {
       first?.scrollIntoView({ block: "center" }); (first?.querySelector("input") as HTMLInputElement | null)?.focus({ preventScroll: true });
       return;
     }
-    const consent = getConsent() === "granted";
+    const consent = trackingAllowed();
     const payload = {
       name: v("name"), company: v("company"), productionType, items, quantity: v("quantity") || undefined, budget: v("budget") || undefined,
       kakaoId: v("kakaoId"), phone: v("phone"), email: v("email"), instagram: v("instagram"), desiredDelivery: v("desiredDelivery") || undefined,

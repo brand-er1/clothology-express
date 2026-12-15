@@ -29,7 +29,25 @@ figure{margin:0;background:#edeae4;position:relative;padding:6% 5% 4%}figure img
 .services{border-block:1px solid #ccc5bb;grid-template-columns:repeat(3,1fr);align-items:start}h3{font-size:32px;margin:14px 0;letter-spacing:-.035em}h2{font-size:clamp(42px,5vw,74px)}#quote{align-items:start}form{gap:16px;padding:0}label{font-size:14px;min-width:0}input:not([type=checkbox]),textarea,select{width:100%;border:1px solid #c9c1b7;background:white;font:16px Arial;padding:13px;margin-top:6px;border-radius:0;color:inherit}
 .wide,button,output{grid-column:1/-1}footer{border-top:1px solid #ccc5bb;font-size:13px}output{color:var(--wine);font-weight:bold}
 @media(max-width:790px){section,.services{grid-template-columns:1fr;padding:38px 0;gap:26px}header a{font-size:14px}strong{font-size:19px}h1{font-size:clamp(46px,11vw,70px)}figure{padding:3% 5%}figure img{height:34vh}.services{gap:18px}h3{margin:6px 0}.services p{margin:6px 0}form{grid-template-columns:1fr}footer{flex-wrap:wrap;gap:12px}}
-</style></head><body>
+</style>
+<!-- Meta Pixel Code -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', '1216696009252721');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=1216696009252721&ev=PageView&noscript=1"
+/></noscript>
+<!-- End Meta Pixel Code -->
+</head><body>
 <header><strong><img src="/img/logo.png" width="21" alt="">BRAND-ER</strong><a href="#quote">Request pricing ↗</a></header>
 <main>
 <section><div><small>Korea &nbsp; / &nbsp; U.S. brand services</small>
@@ -83,6 +101,8 @@ form.onsubmit=async e=>{
  const res=await fetch('/api/inquiries',{method:'POST',body,signal:AbortSignal.timeout(30000)});
  if(!res.ok||!(await res.json()).ok)throw Error();
  form.reset();button.hidden=true;button.style.display='none';status.value='Thanks! We received your request and will follow up by email.';
+ try{if(window.fbq)fbq('track','CompleteRegistration',{content_name:'US pricing consultation',status:true},{eventID:key+'-cr'})}catch{}
+ key=crypto.randomUUID();
  }catch{button.disabled=false;status.value='We couldn’t confirm receipt. Please try again in a moment.'}
 };
 </script></body></html>

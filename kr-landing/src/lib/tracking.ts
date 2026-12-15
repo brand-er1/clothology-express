@@ -1,5 +1,5 @@
 "use client";
-// 계측: 쿠키 동의 후에만 Meta 픽셀 / GA4를 불러온다. 모든 이벤트는 window.__krEvents 에도 기록(검증용).
+// 계측: Meta 픽셀은 <head>의 기본 코드로 불러온다(「필수만 허용」 선택자·관리자 화면 제외). GA4도 거부하지 않았으면 불러온다. 모든 이벤트는 window.__krEvents 에도 기록(검증용).
 import { siteConfig } from "./config";
 
 type Fbq = ((...args: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue?: unknown[]; loaded?: boolean; version?: string; push?: unknown };
@@ -15,17 +15,26 @@ let loaded = false;
 export function getConsent(): Consent {
   try { const v = localStorage.getItem(CONSENT_KEY); return v === "granted" || v === "denied" ? v : null; } catch { return null; }
 }
+/** 「필수만 허용」(denied)을 고르지 않았다면 측정한다 */
+export const trackingAllowed = () => getConsent() !== "denied";
 export function setConsent(v: "granted" | "denied") {
   try { localStorage.setItem(CONSENT_KEY, v); } catch {}
   if (v === "granted") initTracking();
+  else {
+    try { window.fbq?.("consent", "revoke"); } catch {}
+    try { window.gtag?.("consent", "update", { ad_storage: "denied", analytics_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" }); } catch {}
+  }
   window.dispatchEvent(new CustomEvent("kr-consent", { detail: v }));
 }
 
 export function initTracking() {
-  if (loaded || typeof window === "undefined" || getConsent() !== "granted") return;
+  if (loaded || typeof window === "undefined" || !trackingAllowed()) return;
   loaded = true;
   const { metaPixelId, ga4Id } = siteConfig;
-  if (metaPixelId) {
+  if (window.fbq) {
+    // <head>의 Meta 픽셀 기본 코드로 init·PageView 완료. 이전에 철회했다면 다시 허용
+    try { window.fbq("consent", "grant"); } catch {}
+  } else if (metaPixelId) {
     /* eslint-disable */
     (function (f: any, b: Document, e: string, v: string) {
       if (f.fbq) return; const n: any = (f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); });
@@ -60,7 +69,7 @@ const GA_NAME: Record<string, string> = {
 
 export function track(name: string, data: Record<string, unknown> = {}, eventId?: string) {
   if (typeof window === "undefined") return;
-  const ok = getConsent() === "granted";
+  const ok = trackingAllowed();
   record(name, data, eventId, ok);
   if (!ok) return;
   try {

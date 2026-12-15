@@ -22,12 +22,36 @@ export const metadata: Metadata = {
   ...(siteConfig.naverSiteVerification ? { other: { "naver-site-verification": siteConfig.naverSiteVerification } } : {})
 };
 
+function metaPixelBase(id: string) {
+  return `(function(){try{if(localStorage.getItem("brander_kr_consent_v1")==="denied"||location.pathname.indexOf("/admin")===0)return;}catch(e){}
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', ${JSON.stringify(id)});
+fbq('track', 'PageView');
+})();`;
+}
+
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#6e1628", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="ko" className={noto.variable}>
+      <head>
+        {siteConfig.metaPixelId ? (
+          /* Meta Pixel Code (「필수만 허용」을 고른 방문자와 관리자 화면에서는 불러오지 않음) */
+          <script dangerouslySetInnerHTML={{ __html: metaPixelBase(siteConfig.metaPixelId) }} />
+        ) : null}
+      </head>
       <body className="font-sans">
+        {siteConfig.metaPixelId ? (
+          <noscript><img height="1" width="1" style={{ display: "none" }} alt="" src={`https://www.facebook.com/tr?id=${encodeURIComponent(siteConfig.metaPixelId)}&ev=PageView&noscript=1`} /></noscript>
+        ) : null}
         {children}
         <TrackingBoot />
         <ConsentBanner />

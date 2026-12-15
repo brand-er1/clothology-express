@@ -93,24 +93,30 @@ for (const [label, opts] of [["PC 1440", { viewport: { width: 1440, height: 900 
 }
 
 console.log("\n[동의·광고 이벤트]");
-await check("동의 전에는 Pixel/GA4를 불러오지 않고, 동의 후 PageView 전송", async () => {
+await check("Meta 픽셀 기본 코드가 <head>에 있고 접속 시 PageView 전송(동의하면 GA4도 이어서)", async () => {
   const ctx = await browser.newContext(); await stubs(ctx); const p = await ctx.newPage();
   const ext = []; p.on("request", (r) => /facebook\.net|googletagmanager/.test(r.url()) && ext.push(r.url()));
+  const html = await (await fetch(APP)).text();
+  assert(html.includes("fbq('init', \"000000000000000\")") && html.includes("connect.facebook.net/en_US/fbevents.js") && html.includes("facebook.com/tr?id=000000000000000"), "head에 픽셀 코드 없음");
   await p.goto(APP, { waitUntil: "networkidle" });
   assert(await p.getByRole("button", { name: "동의" , exact: true }).isVisible(), "동의 배너 없음");
-  assert(ext.length === 0, "동의 전에 외부 태그 로드");
-  await p.getByRole("button", { name: "동의" , exact: true }).click(); await p.waitForTimeout(500);
-  assert(ext.some((u) => u.includes("fbevents")) && ext.some((u) => u.includes("gtag")), "동의 후 태그 없음");
+  assert(ext.some((u) => u.includes("fbevents")), "픽셀 로드 안 됨");
   const ev = await fbq(p);
-  assert(ev.some((e) => e.m === "init" && e.name === "000000000000000") && ev.some((e) => e.m === "track" && e.name === "PageView"), "PageView 없음");
+  assert(ev.filter((e) => e.m === "init" && e.name === "000000000000000").length === 1 && ev.filter((e) => e.m === "track" && e.name === "PageView").length === 1, "PageView " + JSON.stringify(ev));
+  await p.getByRole("button", { name: "동의" , exact: true }).click(); await p.waitForTimeout(500);
+  assert(ext.some((u) => u.includes("gtag")), "GA4 로드 안 됨");
+  assert((await fbq(p)).filter((e) => e.m === "init").length === 1, "픽셀 init 중복");
   await ctx.close();
 });
-await check("「필수만 허용」이면 외부 태그를 불러오지 않음", async () => {
+await check("「필수만 허용」→ 측정 중단, 새로고침 후 외부 태그를 불러오지 않음", async () => {
   const ctx = await browser.newContext(); await stubs(ctx); const p = await ctx.newPage();
   const ext = []; p.on("request", (r) => /facebook\.net|googletagmanager/.test(r.url()) && ext.push(r.url()));
   await p.goto(APP, { waitUntil: "networkidle" });
-  await p.getByRole("button", { name: "필수만 허용" }).click(); await p.reload({ waitUntil: "networkidle" });
+  await p.getByRole("button", { name: "필수만 허용" }).click(); await p.waitForTimeout(300);
+  assert((await fbq(p)).some((e) => e.m === "consent" && e.name === "revoke"), "픽셀 consent revoke 없음");
+  ext.length = 0; await p.reload({ waitUntil: "networkidle" });
   assert(ext.length === 0 && !(await p.getByRole("button", { name: "동의" , exact: true }).isVisible()), "거부 후 동작");
+  assert((await p.evaluate(() => typeof window.fbq)) === "undefined", "거부 후에도 fbq 있음");
   await ctx.close();
 });
 

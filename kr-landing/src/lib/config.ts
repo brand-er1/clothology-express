@@ -1,7 +1,7 @@
 // 브라우저에 공개해도 되는 설정 (Vercel 환경변수 NEXT_PUBLIC_*)
 export const siteConfig = {
   siteUrl: (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3200").replace(/\/$/, ""),
-  metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID || "",
+  metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID || "1216696009252721", // BRAND-ER Meta 픽셀
   ga4Id: process.env.NEXT_PUBLIC_GA4_ID || "",
   kakaoUrl: process.env.NEXT_PUBLIC_KAKAO_URL ?? "https://open.kakao.com/o/sxDGCT4h",
   tel: process.env.NEXT_PUBLIC_TEL ?? "010-5946-4710",

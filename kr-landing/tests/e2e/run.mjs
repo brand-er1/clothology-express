@@ -182,6 +182,8 @@ await check("정상 전송 → DB 저장(전 항목·UTM·fbclid·이미지) →
   assert(String(saved.fbc).startsWith("fb.1.") && saved.fbc.endsWith("IwAR_e2e"), "fbc " + saved.fbc);
   const leads = (await fbq(pa)).filter((e) => e.name === "Lead");
   assert(leads.length === 1 && leads[0].opt?.eventID === saved.submission_key, "Lead/eventID " + JSON.stringify(leads));
+  const crs = (await fbq(pa)).filter((e) => e.name === "CompleteRegistration");
+  assert(crs.length === 1 && crs[0].m === "track", "CompleteRegistration " + JSON.stringify(crs));
   assert(mock.state.capi.length === 1, "CAPI 호출 " + mock.state.capi.length);
   const ce = mock.state.capi[0].body.data[0];
   assert(ce.event_name === "Lead" && ce.event_id === saved.submission_key && ce.user_data.ph?.[0]?.length === 64 && ce.custom_data.currency === "KRW" && !JSON.stringify(ce).includes("1234-5678"), "CAPI 이벤트");
@@ -193,7 +195,7 @@ await check("정상 전송 → DB 저장(전 항목·UTM·fbclid·이미지) →
 });
 await check("완료 페이지 새로고침 시 Lead 재전송 안 함", async () => {
   await pa.reload({ waitUntil: "networkidle" }); await pa.waitForTimeout(400);
-  const n = (await fbq(pa)).filter((e) => e.name === "Lead").length; assert(n === 0, "새로고침으로 Lead");
+  const n = (await fbq(pa)).filter((e) => e.name === "Lead" || e.name === "CompleteRegistration").length; assert(n === 0, "새로고침으로 Lead");
 });
 await check("같은 전화번호로 재전송 → 중복 처리(행 추가·Lead 없음)", async () => {
   await pa.goto(APP, { waitUntil: "networkidle" });
@@ -202,7 +204,7 @@ await check("같은 전화번호로 재전송 → 중복 처리(행 추가·Lead
   await pa.waitForTimeout(500);
   assert(mock.state.rows.length === 1, "행이 늘어남");
   assert((await pa.locator("main").innerText()).includes("이미 접수되어"), "중복 안내 없음");
-  assert((await fbq(pa)).filter((e) => e.name === "Lead").length === 0, "중복인데 Lead");
+  assert((await fbq(pa)).filter((e) => e.name === "Lead" || e.name === "CompleteRegistration").length === 0, "중복인데 Lead");
 });
 await ctxA.close();
 

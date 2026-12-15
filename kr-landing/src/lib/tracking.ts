@@ -52,10 +52,10 @@ function record(name: string, data: Record<string, unknown>, eventId: string | u
 }
 
 // Meta 표준 이벤트: PageView / ViewContent / Contact / Lead. 나머지는 맞춤 이벤트.
-const META_STANDARD = new Set(["ViewContent", "Contact", "Lead"]);
+const META_STANDARD = new Set(["ViewContent", "Contact", "Lead", "CompleteRegistration"]);
 const GA_NAME: Record<string, string> = {
   ViewContent: "view_content", Contact: "contact", Lead: "generate_lead",
-  KakaoClick: "kakao_click", PhoneClick: "phone_click", FormStart: "form_start_inquiry", SelectItem: "select_item", CtaClick: "cta_click", SelectProductionType: "select_production_type"
+  CompleteRegistration: "sign_up", KakaoClick: "kakao_click", PhoneClick: "phone_click", FormStart: "form_start_inquiry", SelectItem: "select_item", CtaClick: "cta_click", SelectProductionType: "select_production_type"
 };
 
 export function track(name: string, data: Record<string, unknown> = {}, eventId?: string) {
@@ -78,6 +78,8 @@ export function trackLeadOnce(eventId: string, data: Record<string, unknown>) {
   try { fired = JSON.parse(localStorage.getItem(LEADS_KEY) || "[]"); } catch {}
   if (fired.includes(eventId)) return false;
   track("Lead", { currency: "KRW", value: 0, ...data }, eventId);
+  // 문의 양식 제출 완료(DB 저장 성공) 시 Meta 표준 이벤트 CompleteRegistration
+  track("CompleteRegistration", { content_name: data.content_name, status: true }, `${eventId}-cr`);
   try { localStorage.setItem(LEADS_KEY, JSON.stringify([...fired, eventId].slice(-20))); } catch {}
   return true;
 }

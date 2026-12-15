@@ -4,7 +4,7 @@ import "server-only";
 export const serverEnv = {
   supabaseUrl: process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
   serviceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
-  metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID ?? "",
+  metaPixelId: process.env.NEXT_PUBLIC_META_PIXEL_ID || "1216696009252721",
   metaCapiToken: process.env.META_CAPI_ACCESS_TOKEN ?? "",
   metaCapiTestCode: process.env.META_CAPI_TEST_EVENT_CODE ?? "",
   notifyWebhook: process.env.INQUIRY_NOTIFY_WEBHOOK_URL ?? "",

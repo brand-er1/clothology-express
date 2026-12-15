@@ -1,29 +1,14 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BUDGETS, DELIVERIES, ITEMS, MAX_IMAGES, PRODUCTION_TYPES, QUANTITIES } from "@/lib/inquiry";
+import { BUDGETS, ITEMS, PRODUCTION_TYPES, QUANTITIES } from "@/lib/inquiry";
 import { getCookie, readAttribution } from "@/lib/attribution";
 import { trackingAllowed, track, trackLeadOnce } from "@/lib/tracking";
 import type { Preset } from "./Cta";
 
-type Img = { name: string; blob: Blob; preview: string };
 type Errors = Partial<Record<"name" | "productionType" | "email" | "phone" | "privacyConsent" | "form", string>>;
 
 const newKey = () => (crypto.randomUUID ? crypto.randomUUID().replace(/-/g, "") : Date.now().toString(36) + Math.random().toString(36).slice(2, 14) + "abcdef0123");
-
-async function compress(file: File): Promise<Img> {
-  if (file.size > 15 * 1024 * 1024) throw new Error("too large");
-  const url = URL.createObjectURL(file);
-  try {
-    const img = await new Promise<HTMLImageElement>((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
-    const k = Math.min(1, 1600 / Math.max(img.naturalWidth, img.naturalHeight));
-    const c = document.createElement("canvas");
-    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
-    const ctx = c.getContext("2d")!; ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0, c.width, c.height);
-    const blob = await new Promise<Blob>((res, rej) => c.toBlob((b) => (b ? res(b) : rej(new Error("encode"))), "image/jpeg", 0.82));
-    return { name: file.name.replace(/\.[^.]+$/, "").slice(0, 60) + ".jpg", blob, preview: URL.createObjectURL(blob) };
-  } finally { URL.revokeObjectURL(url); }
-}
 
 function Req() { return <span className="ml-2 bg-burgundy px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white">必須</span>; }
 function Opt() { return <span className="ml-2 border border-[#cfc7bc] px-1.5 py-0.5 text-[10px] tracking-wider text-sub">任意</span>; }
@@ -37,8 +22,6 @@ export function InquiryForm({ lineSlot }: { lineSlot?: React.ReactNode }) {
   const lastSig = useRef("");
   const [productionType, setProductionType] = useState("");
   const [items, setItems] = useState<string[]>([]);
-  const [images, setImages] = useState<Img[]>([]);
-  const [fileNote, setFileNote] = useState("");
   const [errors, setErrors] = useState<Errors>({});
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<{ kind: "error" | "info"; text: string } | null>(null);
@@ -57,17 +40,6 @@ export function InquiryForm({ lineSlot }: { lineSlot?: React.ReactNode }) {
   }, []);
 
   const start = () => { if (!started.current) { started.current = true; track("FormStart", { form: "inquiry" }); } };
-
-  const onFiles = async (list: FileList | null) => {
-    const files = Array.from(list ?? []);
-    const room = MAX_IMAGES - images.length, bad: string[] = [], added: Img[] = [];
-    for (const f of files.slice(0, Math.max(0, room))) {
-      if (!/^image\/(jpeg|png|webp|heic|heif)$/.test(f.type) && !/\.(jpe?g|png|webp|heic)$/i.test(f.name)) { bad.push(f.name); continue; }
-      try { added.push(await compress(f)); } catch { bad.push(f.name); }
-    }
-    setImages((cur) => [...cur, ...added]);
-    setFileNote([files.length > room ? `画像は${MAX_IMAGES}枚までです。` : "", bad.length ? `添付できなかったファイル: ${bad.join("、")}（JPG・PNG・WEBP、15MB以下）` : ""].filter(Boolean).join(" "));
-  };
 
   const onSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -89,11 +61,11 @@ export function InquiryForm({ lineSlot }: { lineSlot?: React.ReactNode }) {
     const consent = trackingAllowed();
     const payload = {
       name: v("name"), company: v("company"), productionType, items, quantity: v("quantity") || undefined, budget: v("budget") || undefined,
-      lineId: v("lineId"), phone: v("phone"), email: v("email"), instagram: v("instagram"), desiredDelivery: v("desiredDelivery") || undefined,
+      lineId: v("lineId"), phone: v("phone"), email: v("email"),
       message: v("message"), privacyConsent: true, trackingConsent: consent
     };
     // 内容が変わったら新しい送信キー、同じ内容の再送信は同じキー(サーバーで重複保存を防ぐ)
-    const sig = JSON.stringify([payload, images.length]);
+    const sig = JSON.stringify(payload);
     if (lastSig.current && sig !== lastSig.current) keyRef.current = newKey();
     lastSig.current = sig;
     const a = readAttribution();
@@ -104,7 +76,6 @@ export function InquiryForm({ lineSlot }: { lineSlot?: React.ReactNode }) {
       fbp: consent ? getCookie("_fbp") : undefined, fbc: consent ? getCookie("_fbc") || (a.fbclid ? `fb.1.${a.at ?? Date.now()}.${a.fbclid}` : undefined) : undefined,
       website: v("website"), elapsedMs: Date.now() - t0.current, test
     }));
-    images.forEach((im) => body.append("images", im.blob, im.name));
 
     setBusy(true);
     const ctl = new AbortController(); const timer = setTimeout(() => ctl.abort(), 45000);
@@ -172,31 +143,6 @@ export function InquiryForm({ lineSlot }: { lineSlot?: React.ReactNode }) {
           <div><label htmlFor="company" className={legend}>ブランド名・会社名<Opt /></label><input id="company" name="company" autoComplete="organization" maxLength={120} className="field" /></div>
           <div><label htmlFor="lineId" className={legend}>LINE ID<Opt /></label><input id="lineId" name="lineId" maxLength={60} className="field" placeholder="LINE IDをお持ちの方" autoCapitalize="off" /></div>
           <div data-err="phone"><label htmlFor="phone" className={legend}>電話番号<Opt /></label><input id="phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" maxLength={30} className="field" placeholder="090-1234-5678" aria-invalid={!!errors.phone} />{err("phone")}</div>
-          <div><label htmlFor="instagram" className={legend}>Instagramアカウント<Opt /></label><input id="instagram" name="instagram" maxLength={60} className="field" placeholder="@brand_name" autoCapitalize="off" /></div>
-        </div>
-        <fieldset><legend className={legend}>希望納期<Opt /></legend>
-          <div className="grid grid-cols-3 gap-2">{DELIVERIES.map((d) => <label key={d} className="chip"><input type="radio" name="desiredDelivery" value={d} /><span>{d}</span></label>)}</div>
-        </fieldset>
-        <div>
-          <span className={legend}>デザイン・参考画像<Opt /><span className="ml-2 text-[12px] font-normal text-sub">{MAX_IMAGES}枚まで</span></span>
-          <input id="images" type="file" accept="image/jpeg,image/png,image/webp,image/heic" multiple className="peer sr-only" onChange={(e) => { onFiles(e.target.files); e.target.value = ""; }} />
-          <label htmlFor="images" className="flex min-h-[92px] cursor-pointer flex-col items-center justify-center gap-1 border border-dashed border-[#b9b0a6] bg-paper px-4 text-center text-[14px] font-bold peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-burgundy">
-            ＋ 画像を選択
-            <span className="text-[12px] font-normal text-sub">手書きのラフや参考写真でも大丈夫です（JPG・PNG・WEBP）</span>
-          </label>
-          {images.length > 0 && (
-            <ul className="mt-3 flex flex-wrap gap-3" aria-live="polite">
-              {images.map((im, i) => (
-                <li key={im.preview} className="relative h-20 w-20 border border-line bg-paper">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={im.preview} alt={`添付画像 ${i + 1}`} className="h-full w-full object-cover" />
-                  <button type="button" aria-label={`添付画像 ${i + 1} を削除`} onClick={() => setImages((cur) => cur.filter((_, j) => j !== i))}
-                    className="absolute -right-2 -top-2 h-7 w-7 rounded-full bg-ink text-sm text-white">×</button>
-                </li>
-              ))}
-            </ul>
-          )}
-          {fileNote && <p className="mt-2 text-[13px] text-sub" aria-live="polite">{fileNote}</p>}
         </div>
         <div><label htmlFor="message" className={legend}>その他のご要望<Opt /></label>
           <textarea id="message" name="message" maxLength={3000} rows={5} className="field leading-relaxed" placeholder="作りたい服のイメージ、素材、参考ブランド、販売予定時期など、自由にご記入ください。" />

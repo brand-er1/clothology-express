@@ -161,16 +161,15 @@ await check("フォーム入力開始で FormStart を1回", async () => {
   const n = (await fbq(pa)).filter((e) => e.name === "FormStart").length; assert(n === 1, `FormStart ${n}回`);
 });
 let saved;
-await check("正常送信 → DB保存(全項目・UTM・fbclid・画像) → サンクスページ・Lead 1回・CAPI 同一 event_id・通知", async () => {
+await check("正常送信 → DB保存(全項目・UTM・fbclid) → サンクスページ・Lead 1回・CAPI 同一 event_id・通知", async () => {
   await pa.reload({ waitUntil: "networkidle" });
   await pa.locator('label.chip:has(input[name="items"][value="ジップパーカー"])').click();
   await fillRequired(pa, "hanako.e2e@example.jp");
   await pa.locator('label.chip:has(input[name="items"][value="Tシャツ"])').click();
   await pa.locator('label.chip:has(input[name="quantity"][value="50-99"])').click();
   await pa.locator('label.chip:has(input[name="budget"][value="100k-300k"])').click();
-  await pa.fill("#company", "HANAKO STUDIO"); await pa.fill("#lineId", "hanako_line"); await pa.fill("#phone", "090-1234-5678"); await pa.fill("#instagram", "@hanako.studio");
-  await pa.locator('label.chip:has(input[name="desiredDelivery"][value="2〜3ヶ月"])').click();
-  await pa.setInputFiles("#images", [{ name: "sketch.png", mimeType: "image/png", buffer: PNG }]);
+  await pa.fill("#company", "HANAKO STUDIO"); await pa.fill("#lineId", "hanako_line"); await pa.fill("#phone", "090-1234-5678");
+  for (const sel of ["#instagram", "#images", 'input[name="desiredDelivery"]']) assert(await pa.locator(sel).count() === 0, `削除した項目が残っている: ${sel}`);
   await pa.waitForTimeout(600);
   await pa.fill("#message", "ストライプのジップパーカーを作りたいです。");
   await pa.waitForTimeout(3000); // 3秒未満の送信はボット扱い
@@ -179,10 +178,10 @@ await check("正常送信 → DB保存(全項目・UTM・fbclid・画像) → �
   await pa.waitForTimeout(1500);
   assert(mock.state.rows.length === 1, `DB 行数 ${mock.state.rows.length}`);
   saved = mock.state.rows[0];
-  const exp = { name: "山田 花子", company: "HANAKO STUDIO", email: "hanako.e2e@example.jp", phone: "090-1234-5678", line_id: "hanako_line", instagram: "hanako.studio", production_type: "original", quantity: "50-99", budget: "100k-300k", desired_delivery: "2〜3ヶ月", utm_source: "instagram", utm_medium: "paid", utm_campaign: "jp_launch_1212", utm_content: "hoodie_stripe_a", utm_term: "oem", fbclid: "IwAR_e2e", traffic_source: "Meta広告(Instagram)", status: "new", privacy_consent: true, tracking_consent: true, is_test: false };
+  const exp = { name: "山田 花子", company: "HANAKO STUDIO", email: "hanako.e2e@example.jp", phone: "090-1234-5678", line_id: "hanako_line", production_type: "original", quantity: "50-99", budget: "100k-300k", utm_source: "instagram", utm_medium: "paid", utm_campaign: "jp_launch_1212", utm_content: "hoodie_stripe_a", utm_term: "oem", fbclid: "IwAR_e2e", traffic_source: "Meta広告(Instagram)", status: "new", privacy_consent: true, tracking_consent: true, is_test: false };
   for (const [k, v] of Object.entries(exp)) assert(saved[k] === v, `${k}: ${saved[k]} != ${v}`);
   assert(saved.items.includes("ジップパーカー") && saved.items.includes("Tシャツ"), "items " + saved.items);
-  assert(saved.attachments.length === 1 && mock.state.files.has(saved.attachments[0].path), "画像が保存されていない");
+  assert(!saved.instagram && !saved.desired_delivery && (saved.attachments ?? []).length === 0, "削除した項目が保存された");
   assert(String(saved.fbc).startsWith("fb.1.") && saved.fbc.endsWith("IwAR_e2e"), "fbc " + saved.fbc);
   const leads = (await fbq(pa)).filter((e) => e.name === "Lead");
   assert(leads.length === 1 && leads[0].opt?.eventID === saved.submission_key, "Lead/eventID " + JSON.stringify(leads));
@@ -277,7 +276,7 @@ await check("구글 시트: 머리글 1번 + 저장된 문의마다 1행(중복 
   assert(body.length === mock.state.rows.length, `시트 ${body.length}행 / DB ${mock.state.rows.length}행`);
   const ids = body.map((r) => r[col("접수 ID")]); assert(new Set(ids).size === ids.length, "같은 접수 ID 중복");
   const main = body.find((r) => r[col("이메일")] === "hanako.e2e@example.jp");
-  assert(main && main[col("이름")] === "山田 花子" && main[col("utm_content")] === "hoodie_stripe_a" && main[col("제작 방식")] === "오리지널 자체제작" && main[col("전화")] === "090-1234-5678" && main[col("첨부 수")] === "1", "행 내용 " + JSON.stringify(main));
+  assert(main && main[col("이름")] === "山田 花子" && main[col("utm_content")] === "hoodie_stripe_a" && main[col("제작 방식")] === "오리지널 자체제작" && main[col("전화")] === "090-1234-5678" && main[col("첨부 수")] === "0", "행 내용 " + JSON.stringify(main));
   assert(/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(main[0]), "접수일시 형식");
   assert(body.find((r) => r[col("이메일")] === "test.e2e@example.jp")?.[col("테스트")] === "Y", "테스트 표시");
   const n0 = g.length;
@@ -319,7 +318,7 @@ await check("管理者: 一覧・検索/フィルター・詳細・添付画像�
   await p.locator("tbody tr").first().click(); await p.waitForTimeout(800);
   const aside = p.locator("aside");
   assert((await aside.innerText()).includes("hoodie_stripe_a") && (await aside.innerText()).includes("hanako_line"), "詳細");
-  assert(await aside.locator("img").count() === 1, "添付画像の署名付きURLなし");
+  assert(await aside.locator("img").count() === 0, "添付画像がないのに画像表示");
   await aside.locator("select").selectOption("quoted"); await aside.locator("textarea").fill("見積書を送付済み (12/13)"); await aside.getByRole("button", { name: "저장" }).click();
   await aside.getByText("저장했습니다").waitFor({ timeout: 5000 });
   assert(saved.status === "quoted" && saved.admin_memo.startsWith("見積書") && saved.updated_by === USERS.admin.id && saved.status_updated_at, "状態/メモが保存されない");

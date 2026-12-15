@@ -114,7 +114,7 @@ export default function Page() {
               <ul className="mt-8 grid gap-3 border-t border-line pt-6 text-[14px]">
                 <li className="flex gap-3"><span className="font-en text-burgundy">—</span>必須項目は4つだけ。1分ほどで送信できます。</li>
                 <li className="flex gap-3"><span className="font-en text-burgundy">—</span>ご相談・お見積もりは無料です。</li>
-                <li className="flex gap-3"><span className="font-en text-burgundy">—</span>参考画像は手書きのラフでもOKです。</li>
+                <li className="flex gap-3"><span className="font-en text-burgundy">—</span>デザイン画や参考写真がなくてもご相談いただけます。</li>
               </ul>
               {line ? (
                 <div className="mt-10 border border-ink bg-white p-6" id="line">

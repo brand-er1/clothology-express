@@ -68,6 +68,9 @@ verify_jwt = true
 verify_jwt = true
 [functions.admin-manage-user]
 verify_jwt = true
+# 로그인 전 단계라 Supabase JWT 가 없다. 네이버 인가 코드 · state 를 함수가 직접 검사한다.
+[functions.naver-login]
+verify_jwt = false
 [functions.get-fashion-trends]
 verify_jwt = false
 [functions.edit-ai-image]

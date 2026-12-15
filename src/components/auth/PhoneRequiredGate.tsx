@@ -7,11 +7,11 @@ import { supabase } from "@/lib/supabase";
 import { formatMobilePhone, isPhoneMissing, MOBILE_PHONE_ERROR, normalizeMobilePhone } from "@/utils/phone";
 
 // 로그인 · 가입 처리 중인 화면에서는 띄우지 않는다.
-const SKIP_PATHS = ["/auth", "/auth/callback"];
+const SKIP_PATHS = ["/auth", "/auth/callback", "/auth/naver/callback"];
 
 /**
  * 전화번호 필수: 로그인한 회원의 프로필에 전화번호가 없으면 닫을 수 없는 등록 창을 띄운다.
- * 카카오 · 구글 간편가입 회원과 전화번호 없이 가입했던 기존 회원이 대상이다(이메일 가입은 가입 폼에서 받는다).
+ * 카카오 · 구글 · 네이버 간편가입 회원과 전화번호 없이 가입했던 기존 회원이 대상이다(이메일 가입은 가입 폼에서 받는다).
  * 등록하지 않으려면 로그아웃할 수 있다.
  */
 export const PhoneRequiredGate = () => {

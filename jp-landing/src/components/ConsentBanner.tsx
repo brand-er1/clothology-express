@@ -18,7 +18,7 @@ export function ConsentBanner() {
     <div role="dialog" aria-label="Cookieの利用について" className="fixed inset-x-0 bottom-0 z-50 border-t border-ink bg-white pb-[env(safe-area-inset-bottom)]" data-consent-banner>
       <div className="wrap flex flex-col gap-3 py-4 md:flex-row md:items-center md:gap-8">
         <p className="text-[13px] leading-[1.8] text-sub">
-          当サイトでは、広告の効果測定とサイト改善のため、Meta Pixel・Google Analytics による Cookie 等を利用します。同意いただいた場合のみ計測を行います。詳しくは<Link href="/privacy#cookie" className="underline underline-offset-4">プライバシーポリシー</Link>をご覧ください。
+          当サイトでは、広告の効果測定とサイト改善のため、Meta Pixel・Google Analytics による Cookie 等を利用しています。計測を希望されない場合は「必要なもののみ」を選択してください。詳しくは<Link href="/privacy#cookie" className="underline underline-offset-4">プライバシーポリシー</Link>をご覧ください。
         </p>
         <div className="flex shrink-0 gap-2">
           <button type="button" onClick={() => choose("denied")} className="btn-outline min-h-[44px] flex-1 px-4 text-[13px]">必要なもののみ</button>

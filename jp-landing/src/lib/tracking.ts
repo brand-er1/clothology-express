@@ -1,5 +1,5 @@
 "use client";
-// 計測: Cookie 同意後にだけ Meta Pixel / GA4 を読み込む。全イベントは window.__jpEvents にも記録(検証用)。
+// 計測: Meta Pixel は <head> の基本コードで読み込み(「必要なもののみ」選択者・管理画面を除く)。GA4 も同様に拒否されていなければ読み込む。全イベントは window.__jpEvents にも記録(検証用)。
 import { siteConfig } from "./config";
 
 type Fbq = ((...args: unknown[]) => void) & { callMethod?: (...a: unknown[]) => void; queue?: unknown[]; loaded?: boolean; version?: string; push?: unknown };
@@ -15,17 +15,26 @@ let loaded = false;
 export function getConsent(): Consent {
   try { const v = localStorage.getItem(CONSENT_KEY); return v === "granted" || v === "denied" ? v : null; } catch { return null; }
 }
+/** 「必要なもののみ」(denied) を選んでいなければ計測する */
+export const trackingAllowed = () => getConsent() !== "denied";
 export function setConsent(v: "granted" | "denied") {
   try { localStorage.setItem(CONSENT_KEY, v); } catch {}
   if (v === "granted") initTracking();
+  else {
+    try { window.fbq?.("consent", "revoke"); } catch {}
+    try { window.gtag?.("consent", "update", { ad_storage: "denied", analytics_storage: "denied", ad_user_data: "denied", ad_personalization: "denied" }); } catch {}
+  }
   window.dispatchEvent(new CustomEvent("jp-consent", { detail: v }));
 }
 
 export function initTracking() {
-  if (loaded || typeof window === "undefined" || getConsent() !== "granted") return;
+  if (loaded || typeof window === "undefined" || !trackingAllowed()) return;
   loaded = true;
   const { metaPixelId, ga4Id } = siteConfig;
-  if (metaPixelId) {
+  if (window.fbq) {
+    // <head> の Meta Pixel 基本コードで init・PageView 済み。以前に撤回していた場合は再開する
+    try { window.fbq("consent", "grant"); } catch {}
+  } else if (metaPixelId) {
     /* eslint-disable */
     (function (f: any, b: Document, e: string, v: string) {
       if (f.fbq) return; const n: any = (f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); });
@@ -48,7 +57,7 @@ export function initTracking() {
 
 function record(name: string, data: Record<string, unknown>, eventId: string | undefined, sent: boolean) {
   (window.__jpEvents ??= []).push({ name, data, eventId, sent });
-  if (new URLSearchParams(location.search).has("debug")) console.info("[BRAND-ER JP event]", name, data, eventId ?? "", sent ? "" : "(未同意のため未送信)");
+  if (new URLSearchParams(location.search).has("debug")) console.info("[BRAND-ER JP event]", name, data, eventId ?? "", sent ? "" : "(計測停止中のため未送信)");
 }
 
 // Meta 標準イベント: PageView / ViewContent / Contact / Lead。それ以外はカスタムイベント。
@@ -60,7 +69,7 @@ const GA_NAME: Record<string, string> = {
 
 export function track(name: string, data: Record<string, unknown> = {}, eventId?: string) {
   if (typeof window === "undefined") return;
-  const ok = getConsent() === "granted";
+  const ok = trackingAllowed();
   record(name, data, eventId, ok);
   if (!ok) return;
   try {

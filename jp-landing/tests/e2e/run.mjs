@@ -91,24 +91,30 @@ for (const [label, opts] of [["PC 1440", { viewport: { width: 1440, height: 900 
 }
 
 console.log("\n[同意・広告イベント]");
-await check("同意前は Pixel/GA4 を読み込まず、同意後に PageView を送信", async () => {
+await check("Meta Pixel 基本コードが <head> にあり、表示時に PageView を送信(同意すると GA4 も継続)", async () => {
   const ctx = await browser.newContext(); await stubs(ctx); const p = await ctx.newPage();
   const ext = []; p.on("request", (r) => /facebook\.net|googletagmanager/.test(r.url()) && ext.push(r.url()));
+  const html = await (await fetch(APP)).text();
+  assert(html.includes("fbq('init', \"000000000000000\")") && html.includes("connect.facebook.net/en_US/fbevents.js") && html.includes("facebook.com/tr?id=000000000000000"), "head に Pixel コードがない");
   await p.goto(APP, { waitUntil: "networkidle" });
   assert(await p.getByRole("button", { name: "同意する" }).isVisible(), "同意バナーが出ない");
-  assert(ext.length === 0, "同意前に外部タグを読み込んだ");
-  await p.getByRole("button", { name: "同意する" }).click(); await p.waitForTimeout(500);
-  assert(ext.some((u) => u.includes("fbevents")) && ext.some((u) => u.includes("gtag")), "同意後にタグが読み込まれない");
+  assert(ext.some((u) => u.includes("fbevents")), "Pixel が読み込まれない");
   const ev = await fbq(p);
-  assert(ev.some((e) => e.m === "init" && e.name === "000000000000000") && ev.some((e) => e.m === "track" && e.name === "PageView"), "PageView なし");
+  assert(ev.filter((e) => e.m === "init" && e.name === "000000000000000").length === 1 && ev.filter((e) => e.m === "track" && e.name === "PageView").length === 1, "PageView " + JSON.stringify(ev));
+  await p.getByRole("button", { name: "同意する" }).click(); await p.waitForTimeout(500);
+  assert(ext.some((u) => u.includes("gtag")), "GA4 が読み込まれない");
+  assert((await fbq(p)).filter((e) => e.m === "init").length === 1, "Pixel が二重に init された");
   await ctx.close();
 });
-await check("「必要なもののみ」では外部タグを読み込まない(フォームは使える)", async () => {
+await check("「必要なもののみ」→ 計測停止、再読み込み後は外部タグを読み込まない(フォームは使える)", async () => {
   const ctx = await browser.newContext(); await stubs(ctx); const p = await ctx.newPage();
   const ext = []; p.on("request", (r) => /facebook\.net|googletagmanager/.test(r.url()) && ext.push(r.url()));
   await p.goto(APP, { waitUntil: "networkidle" });
-  await p.getByRole("button", { name: "必要なもののみ" }).click(); await p.reload({ waitUntil: "networkidle" });
+  await p.getByRole("button", { name: "必要なもののみ" }).click(); await p.waitForTimeout(300);
+  assert((await fbq(p)).some((e) => e.m === "consent" && e.name === "revoke"), "Pixel の consent revoke なし");
+  ext.length = 0; await p.reload({ waitUntil: "networkidle" });
   assert(ext.length === 0 && !(await p.getByRole("button", { name: "同意する" }).isVisible()), "拒否後の挙動");
+  assert((await p.evaluate(() => typeof window.fbq)) === "undefined", "拒否後も fbq がある");
   await ctx.close();
 });
 

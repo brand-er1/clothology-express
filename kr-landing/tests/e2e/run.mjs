@@ -64,7 +64,7 @@ const PNG = Buffer.from("89504e470d0a1a0a0000000d4948445200000010000000100802000
 async function fillRequired(p, phone) {
   await p.fill("#name", "홍길동");
   await p.fill("#phone", phone);
-  await p.locator('label.chip:has(input[name="productionType"][value="original"])').click();
+  await p.locator('label.chip:has(input[name="productionType"][value="launch"])').click();
   await p.locator('label:has(input[name="privacy"])').first().click();
 }
 
@@ -74,11 +74,12 @@ for (const [label, opts] of [["PC 1440", { viewport: { width: 1440, height: 900 
     const ctx = await browser.newContext(opts); await stubs(ctx); const p = await ctx.newPage();
     const errs = []; p.on("pageerror", (e) => errs.push(String(e))); p.on("console", (m) => m.type() === "error" && errs.push(m.text()));
     await p.goto(APP, { waitUntil: "networkidle" });
-    for (const id of ["services", "contact", "faq"]) assert(await p.locator(`#${id}`).count() === 1, `#${id} 없음`);
-    assert(await p.locator("h1").innerText().then((t) => t.includes("제품으로 만듭니다")), "h1");
-    assert((await p.locator("main section").first().innerText()).includes("단체복·유니폼도 제작 가능"), "히어로에 단체복 문구 없음");
-    assert(await p.locator("#faq details").count() === 10, "FAQ 10개");
-    assert(await p.locator("#services article").count() === 2, "서비스 카드 2개");
+    for (const id of ["about", "apparel", "teamwear", "budget", "process", "portfolio", "ai", "guide", "contact"]) assert(await p.locator(`#${id}`).count() === 1, `#${id} 없음`);
+    assert(await p.locator("h1").innerText().then((t) => t.includes("생산은 브랜더가")), "h1");
+    assert((await p.locator("nav[aria-label=\"페이지 메뉴\"] a").count()) === 9, "메뉴 9개");
+    assert(!(await p.content()).includes("제작 의향"), "제작 의향 수치가 남아 있음");
+    assert(await p.locator("#guide details").count() === 10, "가이드 10개");
+    assert(await p.locator('input[name="productionType"]').count() === 6, "상담 유형 6개");
     assert(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "가로 스크롤 있음");
     assert(!(await p.content()).includes("크라우드펀딩"), "크라우드펀딩 문구가 있음");
     const sticky = await p.locator("[data-sticky]").isVisible();
@@ -124,22 +125,34 @@ const ctxA = await browser.newContext({ viewport: { width: 1280, height: 860 } }
 await ctxA.addInitScript(consent("granted"));
 const pa = await ctxA.newPage();
 await pa.goto(`${APP}/?utm_source=instagram&utm_medium=paid&utm_campaign=kr_launch_1212&utm_content=hoodie_stripe_a&utm_term=oem&fbclid=IwAR_e2e`, { waitUntil: "networkidle" });
-await check("ViewContent: 서비스 영역이 보이면 1번만", async () => {
-  await pa.locator("#services").scrollIntoViewIfNeeded(); await pa.waitForTimeout(500);
-  await pa.locator("#faq").scrollIntoViewIfNeeded(); await pa.locator("#services").scrollIntoViewIfNeeded(); await pa.waitForTimeout(300);
+await check("ViewContent: 생산·납품 영역이 보이면 1번만", async () => {
+  await pa.locator("#apparel").scrollIntoViewIfNeeded(); await pa.waitForTimeout(500);
+  await pa.locator("#guide").scrollIntoViewIfNeeded(); await pa.locator("#apparel").scrollIntoViewIfNeeded(); await pa.waitForTimeout(300);
   const n = (await fbq(pa)).filter((e) => e.name === "ViewContent").length; assert(n === 1, `ViewContent ${n}회`);
   assert((await gtagEvents(pa)).includes("view_content"), "GA view_content 없음");
 });
 await check("신청서에서 품목 선택 → SelectItem 전송", async () => {
+  await pa.locator('label.chip:has(input[name="productionType"][value="launch"])').click();
   await pa.locator('label.chip:has(input[name="items"][value="맨투맨"])').click();
   assert(await pa.locator('input[name="items"][value="맨투맨"]').isChecked(), "맨투맨 선택 안 됨");
   const ev = await fbq(pa); assert(ev.some((e) => e.m === "trackCustom" && e.name === "SelectItem" && e.data.item === "맨투맨"), "SelectItem 없음");
 });
-await check("서비스 CTA → 제작 방식 자동 선택", async () => {
-  await pa.locator('[data-cta="service_02"]').click(); await pa.waitForTimeout(500);
+await check("고객 유형 탭 CTA → 상담 유형 자동 선택", async () => {
+  await pa.locator("#seg-enterprise").click();
+  await pa.locator('[data-cta="segment_enterprise"]').click(); await pa.waitForTimeout(500);
+  assert(await pa.locator('input[name="productionType"][value="enterprise"]').isChecked(), "enterprise 미선택");
+  assert(await pa.locator('label[for="company"]').innerText().then((t) => t.includes("회사명") && t.includes("필수")), "기업 상담은 회사명 필수");
+  await pa.locator('[data-cta="apparel_top"]').click(); await pa.waitForTimeout(300);
+  assert(await pa.locator('input[name="productionType"][value="launch"]').isChecked(), "launch 미선택");
+});
+await check("단체복 카탈로그 → 견적 바구니 → 신청서에 품목·유형 채움", async () => {
+  await pa.locator("#teamwear").scrollIntoViewIfNeeded();
+  await pa.locator('#teamwear li:has-text("단체 후드티") button[aria-label="네이비"]').click();
+  await pa.locator('#teamwear li:has-text("단체 후드티") button:has-text("견적에 담기")').click();
+  await pa.locator('#teamwear button:has-text("선택 품목으로 견적 신청")').click(); await pa.waitForTimeout(500);
   assert(await pa.locator('input[name="productionType"][value="teamwear"]').isChecked(), "teamwear 미선택");
-  await pa.locator('[data-cta="service_01"]').click(); await pa.waitForTimeout(300);
-  assert(await pa.locator('input[name="productionType"][value="original"]').isChecked(), "original 미선택");
+  assert(await pa.locator("#contact").innerText().then((t) => t.includes("단체 후드티 · 네이비")), "견적 바구니가 신청서에 없음");
+  await pa.evaluate(() => localStorage.removeItem("brander_kr_cart_v1"));
 });
 await check("카카오톡 버튼 → Contact + KakaoClick (새 탭), 전화 링크", async () => {
   const [popup] = await Promise.all([pa.waitForEvent("popup"), pa.locator('[data-kakao="contact_box"]').click()]);
@@ -165,9 +178,10 @@ await check("입력 시작 시 FormStart 1번", async () => {
 let saved;
 await check("정상 전송 → DB 저장(전 항목·UTM·fbclid·이미지) → 완료 페이지·Lead 1번·CAPI 같은 event_id·알림", async () => {
   await pa.reload({ waitUntil: "networkidle" });
-  await pa.locator('label.chip:has(input[name="items"][value="후드티·후드집업"])').click();
   await fillRequired(pa, "010-1234-5678");
-  await pa.locator('label.chip:has(input[name="items"][value="반팔·긴팔 티셔츠"])').click();
+  await pa.locator('label.chip:has(input[name="items"][value="후드티"])').click();
+  await pa.locator('label.chip:has(input[name="items"][value="티셔츠"])').click();
+  await pa.locator('label.chip:has(input[name="q-stage"][value="샘플 있음"])').click();
   await pa.locator('label.chip:has(input[name="quantity"][value="50-99"])').click();
   await pa.locator('label.chip:has(input[name="budget"][value="1m-3m"])').click();
   await pa.fill("#company", "GILDONG STUDIO"); await pa.fill("#kakaoId", "gildong_kakao"); await pa.fill("#email", "Gildong.E2E@example.kr"); await pa.fill("#instagram", "@gildong.studio");
@@ -181,9 +195,10 @@ await check("정상 전송 → DB 저장(전 항목·UTM·fbclid·이미지) →
   await pa.waitForTimeout(1500);
   assert(mock.state.rows.length === 1, `DB 행 수 ${mock.state.rows.length}`);
   saved = mock.state.rows[0];
-  const exp = { name: "홍길동", company: "GILDONG STUDIO", email: "gildong.e2e@example.kr", phone: "010-1234-5678", kakao_id: "gildong_kakao", instagram: "gildong.studio", production_type: "original", quantity: "50-99", budget: "1m-3m", desired_delivery: "2~3개월", utm_source: "instagram", utm_medium: "paid", utm_campaign: "kr_launch_1212", utm_content: "hoodie_stripe_a", utm_term: "oem", fbclid: "IwAR_e2e", traffic_source: "메타광고(인스타그램)", status: "new", privacy_consent: true, tracking_consent: true, is_test: false };
+  const exp = { name: "홍길동", company: "GILDONG STUDIO", email: "gildong.e2e@example.kr", phone: "010-1234-5678", kakao_id: "gildong_kakao", instagram: "gildong.studio", production_type: "launch", quantity: "50-99", budget: "1m-3m", desired_delivery: "2~3개월", utm_source: "instagram", utm_medium: "paid", utm_campaign: "kr_launch_1212", utm_content: "hoodie_stripe_a", utm_term: "oem", fbclid: "IwAR_e2e", traffic_source: "메타광고(인스타그램)", status: "new", privacy_consent: true, tracking_consent: true, is_test: false };
   for (const [k, v] of Object.entries(exp)) assert(saved[k] === v, `${k}: ${saved[k]} != ${v}`);
-  assert(saved.items.includes("후드티·후드집업") && saved.items.includes("반팔·긴팔 티셔츠"), "items " + saved.items);
+  assert(saved.items.includes("후드티") && saved.items.includes("티셔츠"), "items " + saved.items);
+  assert(saved.message === "[상담 세부 정보]\n- 진행 단계: 샘플 있음\n\n스트라이프 후드집업을 만들고 싶어요.", "message " + saved.message);
   assert(saved.attachments.length === 1 && mock.state.files.has(saved.attachments[0].path), "이미지 저장 안 됨");
   assert(String(saved.fbc).startsWith("fb.1.") && saved.fbc.endsWith("IwAR_e2e"), "fbc " + saved.fbc);
   const leads = (await fbq(pa)).filter((e) => e.name === "Lead");
@@ -280,7 +295,7 @@ await check("구글 시트: 새 탭 「한국 랜딩 상담신청」에만 추�
   const body = g.slice(1);
   assert(body.length === mock.state.rows.length, `시트 ${body.length}행 / DB ${mock.state.rows.length}행`);
   const main = body.find((r) => r[col("접수 ID")] === saved.id);
-  assert(main && main[col("고객명/브랜드명")] === "홍길동" && main[col("연락처")] === "010-1234-5678" && main[col("utm_content")] === "hoodie_stripe_a" && main[col("제작 방식")] === "오리지널 자체제작", "행 " + JSON.stringify(main));
+  assert(main && main[col("고객명/브랜드명")] === "홍길동" && main[col("연락처")] === "010-1234-5678" && main[col("utm_content")] === "hoodie_stripe_a" && main[col("제작 방식")] === "브랜드 런칭·자체 제작", "행 " + JSON.stringify(main));
   assert(main[col("기존 고객")] === "기존 잠재고객(7~12월 최종)", "기존 고객 표시: " + main[col("기존 고객")]);
   const other = body.find((r) => r[col("연락처")] === "010-4444-5555");
   assert(other && other[col("기존 고객")] === "", "없는 번호인데 표시: " + other?.[col("기존 고객")]);

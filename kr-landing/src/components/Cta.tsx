@@ -1,8 +1,10 @@
 "use client";
 import { siteConfig } from "@/lib/config";
 import { track } from "@/lib/tracking";
+import type { CartLine } from "@/lib/form-questions";
 
-export type Preset = { item?: string; productionType?: string };
+/** 신청서 미리 채우기: 품목, 상담 유형, 단체복 견적 바구니, 문의 내용(비어 있을 때만) */
+export type Preset = { item?: string; productionType?: string; cart?: CartLine[]; message?: string };
 export function presetForm(p: Preset) {
   window.dispatchEvent(new CustomEvent<Preset>("kr-preset", { detail: p }));
 }

@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { createClient, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { siteConfig } from "@/lib/config";
-import { BUDGETS, PRODUCTION_TYPES, QUANTITIES, STATUSES, TABLE, UPLOAD_BUCKET } from "@/lib/inquiry";
+import { BUDGETS, ALL_TYPES, QUANTITIES, STATUSES, TABLE, UPLOAD_BUCKET } from "@/lib/inquiry";
 import { toCsv, type InquiryRow } from "@/lib/admin-csv";
 
 const PAGE = 50;
@@ -165,7 +165,7 @@ function Dashboard({ email }: { email: string }) {
       <form className="flex flex-wrap items-end gap-3 border-b border-line bg-ivory px-4 py-4 md:px-6" onSubmit={(e) => { e.preventDefault(); setPage(0); setF(draft); }}>
         <Field label="검색 (이름·전화·이메일·회사·카톡·IG)"><input className="field min-h-[38px] w-[220px] py-1.5 text-[13px]" value={draft.q} onChange={(e) => setDraft({ ...draft, q: e.target.value })} /></Field>
         <Field label="상태"><Select value={draft.status} onChange={(v) => setDraft({ ...draft, status: v })} opts={STATUSES.map((s) => [s.value, s.admin])} /></Field>
-        <Field label="제작 방식"><Select value={draft.type} onChange={(v) => setDraft({ ...draft, type: v })} opts={PRODUCTION_TYPES.map((s) => [s.value, s.admin])} /></Field>
+        <Field label="제작 방식"><Select value={draft.type} onChange={(v) => setDraft({ ...draft, type: v })} opts={ALL_TYPES.map((s) => [s.value, s.admin])} /></Field>
         <Field label="캠페인(utm_campaign)"><Select value={draft.campaign} onChange={(v) => setDraft({ ...draft, campaign: v })} opts={campaigns.map((c) => [c, c])} /></Field>
         <Field label="시작일(KST)"><input type="date" className="field min-h-[38px] py-1.5 text-[13px]" value={draft.from} onChange={(e) => setDraft({ ...draft, from: e.target.value })} /></Field>
         <Field label="종료일(KST)"><input type="date" className="field min-h-[38px] py-1.5 text-[13px]" value={draft.to} onChange={(e) => setDraft({ ...draft, to: e.target.value })} /></Field>
@@ -190,7 +190,7 @@ function Dashboard({ email }: { email: string }) {
                       <td className="whitespace-nowrap px-3 py-2.5">{fmt(r.created_at)}{r.is_test && <span className="ml-1 bg-[#1f5f99] px-1 text-[10px] text-white">TEST</span>}</td>
                       <td className="whitespace-nowrap px-3 py-2.5"><StatusBadge s={r.status} /></td>
                       <td className="px-3 py-2.5"><b>{r.name}</b>{r.company && <span className="block text-sub">{r.company}</span>}</td>
-                      <td className="px-3 py-2.5">{label(PRODUCTION_TYPES, r.production_type, "admin")}</td>
+                      <td className="px-3 py-2.5">{label(ALL_TYPES, r.production_type, "admin")}</td>
                       <td className="px-3 py-2.5">{(r.items ?? []).join(", ")}</td>
                       <td className="whitespace-nowrap px-3 py-2.5">{label(QUANTITIES, r.quantity)}</td>
                       <td className="whitespace-nowrap px-3 py-2.5">{label(BUDGETS, r.budget)}</td>
@@ -256,7 +256,7 @@ function Detail({ row, onSaved, onClose }: { row: InquiryRow; onSaved: (r: Inqui
   const rowsDl: [string, React.ReactNode][] = [
     ["접수일시", `${fmt(row.created_at)} (KST)`], ["이름", row.name], ["브랜드·회사", row.company], ["전화", <a key="t" className="underline" href={`tel:${row.phone}`}>{row.phone}</a>],
     ["이메일", row.email ? <a key="m" className="underline" href={`mailto:${row.email}`}>{row.email}</a> : null], ["카카오톡 ID", row.kakao_id], ["Instagram", row.instagram],
-    ["제작 방식", label(PRODUCTION_TYPES, row.production_type, "admin")], ["아이템", (row.items ?? []).join(", ")],
+    ["제작 방식", label(ALL_TYPES, row.production_type, "admin")], ["아이템", (row.items ?? []).join(", ")],
     ["수량", label(QUANTITIES, row.quantity)], ["예산", label(BUDGETS, row.budget)], ["희망 납기", row.desired_delivery],
     ["유입 경로", row.traffic_source], ["utm_source / medium", [row.utm_source, row.utm_medium].filter(Boolean).join(" / ")],
     ["utm_campaign", row.utm_campaign], ["utm_content (소재)", row.utm_content], ["utm_term", row.utm_term], ["fbclid", row.fbclid ? `${row.fbclid.slice(0, 24)}…` : null],
@@ -322,7 +322,7 @@ function Report({ f }: { f: Filters }) {
         <thead><tr className="border-y border-ink text-left"><th className="px-3 py-2">{by}</th><th className="px-3 py-2 text-right">문의</th><th className="px-3 py-2 text-right">견적 이상</th><th className="px-3 py-2 text-right">계약</th><th className="px-3 py-2 text-right">계약률</th><th className="px-3 py-2">제작 방식 분포</th></tr></thead>
         <tbody>{groups.map(([k, g]) => (
           <tr key={k} className="border-b border-line"><td className="px-3 py-2 break-all">{k}</td><td className="px-3 py-2 text-right font-bold">{g.n}</td><td className="px-3 py-2 text-right">{g.quoted}</td><td className="px-3 py-2 text-right">{g.contracted}</td><td className="px-3 py-2 text-right">{((g.contracted / g.n) * 100).toFixed(1)}%</td>
-            <td className="px-3 py-2 text-sub">{Object.entries(g.types).map(([t, n]) => `${label(PRODUCTION_TYPES, t, "admin")} ${n}`).join(" · ")}</td></tr>
+            <td className="px-3 py-2 text-sub">{Object.entries(g.types).map(([t, n]) => `${label(ALL_TYPES, t, "admin")} ${n}`).join(" · ")}</td></tr>
         ))}{groups.length === 0 && <tr><td colSpan={6} className="px-3 py-8 text-center text-sub">데이터가 없습니다.</td></tr>}</tbody>
       </table>
     </section>

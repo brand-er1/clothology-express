@@ -3,17 +3,38 @@ import { z } from "zod";
 
 export const PRIVACY_VERSION = "2026-12-13";
 
+/** 상담 유형 (신청서에 보이는 6가지). legacy: DB 제약이 아직 옛 값만 허용할 때 대신 저장할 값 */
 export const PRODUCTION_TYPES = [
+  { value: "launch", label: "브랜드 런칭 및 자체 제작", admin: "브랜드 런칭·자체 제작", legacy: "original" },
+  { value: "reorder", label: "기존 브랜드 생산 및 리오더", admin: "기존 브랜드 생산·리오더", legacy: "original" },
+  { value: "enterprise", label: "패션 기업 대량 생산 및 납품", admin: "기업 대량 생산·납품", legacy: "original" },
+  { value: "teamwear", label: "기성품 단체복 제작", admin: "기성품 단체복", legacy: "teamwear" },
+  { value: "sample", label: "패턴 및 샘플 개발", admin: "패턴·샘플 개발", legacy: "original" },
+  { value: "etc", label: "기타 문의", admin: "기타 문의", legacy: "undecided" }
+] as const;
+
+/** 이전 신청서의 제작 방식. 기존 접수 건 표시와 캐시된 옛 페이지의 전송을 위해 남겨 둔다. */
+export const LEGACY_TYPES = [
   { value: "original", label: "오리지널 의류 제작", admin: "오리지널 자체제작" },
   { value: "print", label: "프린트·자수 가공", admin: "프린트·자수 가공" },
-  { value: "teamwear", label: "단체복·유니폼", admin: "단체복·유니폼" },
   { value: "undecided", label: "아직 미정", admin: "미정" }
 ] as const;
 
+/** 관리자 화면·시트·알림에서 라벨을 찾을 때 쓰는 전체 목록 */
+export const ALL_TYPES = [...PRODUCTION_TYPES, ...LEGACY_TYPES] as const;
+
+/** 브랜드 의류 생산 품목 (신청서 선택지) */
 export const ITEMS = [
-  "반팔·긴팔 티셔츠", "맨투맨", "후드티·후드집업", "셔츠", "팬츠", "스커트·원피스",
-  "자켓·점퍼", "코트", "니트", "단체복·유니폼", "기타"
+  "티셔츠", "긴팔 티셔츠", "맨투맨", "후드티", "후드집업", "셔츠", "팬츠", "스커트", "원피스", "니트",
+  "자켓", "코트", "패딩", "스포츠웨어", "기타"
 ] as const;
+
+/** 기성품 단체복 카탈로그 품목 */
+export const CATALOG_ITEMS = ["라운드 반팔 티셔츠", "카라 반팔 티셔츠", "단체 맨투맨", "단체 후드티", "후드 집업", "바람막이"] as const;
+
+/** 이전 신청서의 품목. 옛 페이지에서 온 전송도 받기 위해 허용만 한다. */
+const LEGACY_ITEMS = ["반팔·긴팔 티셔츠", "후드티·후드집업", "스커트·원피스", "자켓·점퍼", "단체복·유니폼"] as const;
+const ALL_ITEMS = [...new Set([...ITEMS, ...CATALOG_ITEMS, ...LEGACY_ITEMS])] as [string, ...string[]];
 
 export const QUANTITIES = [
   { value: "lt20", label: "20장 미만" },
@@ -69,8 +90,10 @@ export const inquirySchema = z.object({
     if (!p) { ctx.addIssue({ code: "custom", message: "연락 가능한 전화번호를 정확히 입력해 주세요." }); return z.NEVER; }
     return p;
   }),
-  productionType: z.enum(vals(PRODUCTION_TYPES), { message: "제작 방식을 선택해 주세요." }),
-  items: z.array(z.enum(ITEMS)).max(ITEMS.length).default([]),
+  productionType: z.enum(vals(ALL_TYPES), { message: "상담 유형을 선택해 주세요." }),
+  items: z.array(z.enum(ALL_ITEMS)).max(ALL_ITEMS.length).default([]),
+  /** 상담 유형별 추가 질문의 답 [질문, 답]. 서버에서 문의 내용 앞에 붙여 저장한다. */
+  details: z.array(z.tuple([z.string().trim().min(1).max(30), z.string().trim().min(1).max(600)])).max(12).default([]),
   quantity: z.enum(vals(QUANTITIES)).optional(),
   budget: z.enum(vals(BUDGETS)).optional(),
   kakaoId: optText(60),
@@ -95,6 +118,13 @@ export const inquirySchema = z.object({
   elapsedMs: z.number().int().min(0),
   test: z.boolean().optional()
 });
+
+/** 추가 질문의 답을 문의 내용 앞에 붙인다 (DB message 열 3000자 제한 안에서) */
+export function composeMessage(details: [string, string][], message?: string): string | undefined {
+  const head = details.length ? ["[상담 세부 정보]", ...details.map(([k, v]) => `- ${k}: ${v}`)].join("\n") : "";
+  const all = [head, message ?? ""].filter(Boolean).join("\n\n");
+  return all ? all.slice(0, 3000) : undefined;
+}
 
 export type InquiryInput = z.input<typeof inquirySchema>;
 export type Inquiry = z.output<typeof inquirySchema>;

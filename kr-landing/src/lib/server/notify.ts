@@ -1,7 +1,7 @@
 // 신규 상담 신청 알림. Webhook(Slack/Make/Zapier 등)과 Resend 메일 지원. 둘 다 없으면 아무것도 하지 않는다.
 import "server-only";
 import { serverEnv } from "./env";
-import { PRODUCTION_TYPES, QUANTITIES, BUDGETS } from "../inquiry";
+import { ALL_TYPES, QUANTITIES, BUDGETS } from "../inquiry";
 import type { InquiryRow } from "./submit";
 
 export function summarize(row: InquiryRow, id: string) {
@@ -9,7 +9,7 @@ export function summarize(row: InquiryRow, id: string) {
   const lines = [
     `[BRAND-ER KR] 신규 상담 신청${row.is_test ? " (테스트)" : ""}`,
     `이름: ${row.name}${row.company ? ` / ${row.company}` : ""}`,
-    `제작 방식: ${label(PRODUCTION_TYPES, row.production_type)?.admin ?? row.production_type}`,
+    `제작 방식: ${label(ALL_TYPES, row.production_type)?.admin ?? row.production_type}`,
     `품목: ${(row.items as string[]).join(", ") || "-"}`,
     `수량: ${label(QUANTITIES, row.quantity)?.label ?? "-"} / 예산: ${label(BUDGETS, row.budget)?.label ?? "-"}`,
     `유입: ${row.traffic_source}${row.utm_content ? ` (소재: ${row.utm_content})` : ""}`,

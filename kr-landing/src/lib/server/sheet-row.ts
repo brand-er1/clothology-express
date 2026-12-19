@@ -1,5 +1,5 @@
 // 구글 시트 「Brand-er 잠재고객」 → 「한국 랜딩 상담신청」 탭에 추가할 한 행(순수 함수·단위 테스트 대상)
-import { BUDGETS, PRODUCTION_TYPES, QUANTITIES } from "../inquiry.ts";
+import { BUDGETS, ALL_TYPES, QUANTITIES } from "../inquiry.ts";
 
 type Row = Record<string, unknown>;
 const lab = (list: readonly { value: string }[], v: unknown, key = "label") => (list.find((x) => x.value === v) as Record<string, string> | undefined)?.[key] ?? (v == null ? "" : String(v));
@@ -15,7 +15,7 @@ export const SHEET_COLUMNS: [string, (r: Row, id: string, at: Date) => string][]
   ["카카오톡 ID", (r) => str(r.kakao_id)],
   ["인스타그램", (r) => str(r.instagram)],
   ["브랜드·회사", (r) => str(r.company)],
-  ["제작 방식", (r) => lab(PRODUCTION_TYPES, r.production_type, "admin")],
+  ["제작 방식", (r) => lab(ALL_TYPES, r.production_type, "admin")],
   ["제작 품목", (r) => (Array.isArray(r.items) ? r.items.join(" / ") : "")],
   ["제작 수량", (r) => lab(QUANTITIES, r.quantity)],
   ["예상 예산", (r) => lab(BUDGETS, r.budget)],

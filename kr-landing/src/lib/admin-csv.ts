@@ -1,4 +1,4 @@
-import { BUDGETS, PRODUCTION_TYPES, QUANTITIES, STATUSES } from "./inquiry.ts";
+import { BUDGETS, ALL_TYPES, QUANTITIES, STATUSES } from "./inquiry.ts";
 
 export type InquiryRow = {
   id: string; created_at: string; name: string; company: string | null; email: string | null; phone: string; kakao_id: string | null; instagram: string | null;
@@ -15,7 +15,7 @@ const kst = (iso: string | null) => (iso ? new Date(new Date(iso).getTime() + 9 
 export const CSV_COLUMNS: [string, (r: InquiryRow) => string][] = [
   ["접수일시(KST)", (r) => kst(r.created_at)], ["상태", (r) => lab(STATUSES, r.status, "admin")], ["이름", (r) => r.name], ["브랜드·회사", (r) => r.company ?? ""],
   ["전화", (r) => r.phone], ["이메일", (r) => r.email ?? ""], ["카카오톡 ID", (r) => r.kakao_id ?? ""], ["Instagram", (r) => r.instagram ?? ""],
-  ["제작 방식", (r) => lab(PRODUCTION_TYPES, r.production_type, "admin")], ["아이템", (r) => (r.items ?? []).join(" / ")],
+  ["제작 방식", (r) => lab(ALL_TYPES, r.production_type, "admin")], ["아이템", (r) => (r.items ?? []).join(" / ")],
   ["수량", (r) => lab(QUANTITIES, r.quantity)], ["예산", (r) => lab(BUDGETS, r.budget)], ["희망 납기", (r) => r.desired_delivery ?? ""],
   ["요청 사항", (r) => r.message ?? ""], ["첨부 수", (r) => String((r.attachments ?? []).length)],
   ["유입", (r) => r.traffic_source ?? ""], ["utm_source", (r) => r.utm_source ?? ""], ["utm_medium", (r) => r.utm_medium ?? ""], ["utm_campaign", (r) => r.utm_campaign ?? ""],

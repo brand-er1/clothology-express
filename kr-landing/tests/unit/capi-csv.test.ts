@@ -25,7 +25,7 @@ test("CSV: 수식 주입 방지와 이스케이프", () => {
   const csv = toCsv([row]); const [head, line] = csv.split("\r\n");
   assert.ok(head.startsWith("접수일시(KST),상태,이름"));
   assert.ok(line.startsWith("2026-12-13 09:00:00,견적 발송,홍길동,"));
-  assert.ok(line.includes("단체복·유니폼") && line.includes("반팔·긴팔 티셔츠 / 맨투맨") && line.includes("50~99장") && line.includes("'-안녕하세요") && line.includes("010-1234-5678"));
+  assert.ok(line.includes("기성품 단체복") && line.includes("반팔·긴팔 티셔츠 / 맨투맨") && line.includes("50~99장") && line.includes("'-안녕하세요") && line.includes("010-1234-5678"));
 });
 
 test("구글 시트 행: 머리글과 같은 길이·KST 일시·라벨 변환, 「기존 고객」은 비워서 보냄", async () => {
@@ -34,6 +34,15 @@ test("구글 시트 행: 머리글과 같은 길이·KST 일시·라벨 변환, 
   const h = sheetHeaders(); const r = buildSheetRow(row, "id-1", new Date("2026-12-13T00:00:00Z"));
   assert.equal(r.length, h.length);
   const v = (n: string) => r[h.indexOf(n)];
-  assert.equal(v("접수일시(KST)"), "2026-12-13 09:00:00"); assert.equal(v("연락처"), "010-1111-2222"); assert.equal(v("제작 방식"), "단체복·유니폼");
+  assert.equal(v("접수일시(KST)"), "2026-12-13 09:00:00"); assert.equal(v("연락처"), "010-1111-2222"); assert.equal(v("제작 방식"), "기성품 단체복");
   assert.equal(v("예상 예산"), "100~300만원"); assert.equal(v("기존 고객"), ""); assert.equal(v("테스트"), "Y"); assert.equal(v("추적 동의"), "N"); assert.equal(v("이메일"), "");
+});
+
+test("구글 시트 행: 이전 신청서의 제작 방식도 라벨로 표시", async () => {
+  const { buildSheetRow, sheetHeaders } = await import("../../src/lib/server/sheet-row.ts");
+  const h = sheetHeaders();
+  const r = buildSheetRow({ name: "a", phone: "010-1111-2222", production_type: "original" }, "id-2", new Date("2026-12-13T00:00:00Z"));
+  assert.equal(r[h.indexOf("제작 방식")], "오리지널 자체제작");
+  const r2 = buildSheetRow({ name: "a", phone: "010-1111-2222", production_type: "enterprise" }, "id-3", new Date("2026-12-13T00:00:00Z"));
+  assert.equal(r2[h.indexOf("제작 방식")], "기업 대량 생산·납품");
 });

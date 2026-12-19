@@ -139,3 +139,31 @@ test("trafficSource / sniffImage", () => {
   assert.equal(sniffImage(new TextEncoder().encode("RIFF\0\0\0\0WEBPVP8 ")), "image/webp");
   assert.equal(sniffImage(new TextEncoder().encode("GIF89a")), null);
 });
+
+test("상담 유형별 추가 답변은 문의 내용 앞에 붙여 저장한다", async () => {
+  const m = mockDeps();
+  const r = await submitInquiry({ ...base(), productionType: "enterprise", details: [["계약 형태", "지속 공급 계약"], ["담당 부서·직함", "상품기획팀"]], message: "견적 부탁드립니다" }, [], meta, m.deps);
+  assert.equal(r.status, 200);
+  assert.equal(m.rows[0].production_type, "enterprise");
+  assert.equal(m.rows[0].message, "[상담 세부 정보]\n- 계약 형태: 지속 공급 계약\n- 담당 부서·직함: 상품기획팀\n\n견적 부탁드립니다");
+});
+
+test("DB가 새 상담 유형을 아직 모르면(check 위반) 옛 값으로 저장하고 실제 유형은 문의 내용에 남긴다", async () => {
+  let calls = 0;
+  const m = mockDeps();
+  const insert = m.deps.insert;
+  m.deps.insert = async (row) => { calls++; if (row.production_type === "reorder") throw Object.assign(new Error("violates check constraint"), { code: "23514" }); return insert(row); };
+  const r = await submitInquiry({ ...base(), productionType: "reorder", message: "리오더 문의" }, [], meta, m.deps);
+  assert.equal(r.status, 200); assert.equal(calls, 2);
+  assert.equal(m.rows[0].production_type, "original");
+  assert.match(String(m.rows[0].message), /^\[상담 유형\] 기존 브랜드 생산 및 리오더\n리오더 문의$/);
+  assert.deepEqual(m.saved, ["id-0"]);
+});
+
+test("새 상담 유형 6가지와 이전 값 모두 받는다", async () => {
+  for (const t of ["launch", "reorder", "enterprise", "teamwear", "sample", "etc", "original", "print", "undecided"]) {
+    const m = mockDeps();
+    const r = await submitInquiry({ ...base(), productionType: t }, [], meta, m.deps);
+    assert.equal(r.status, 200, t);
+  }
+});

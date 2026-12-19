@@ -1,6 +1,6 @@
 // 상담 신청 저장 본체. Supabase 같은 외부 의존성은 deps로 받아 단위 테스트할 수 있게 했다.
 import { createHash } from "node:crypto";
-import { inquirySchema, sniffImage, trafficSource, MAX_IMAGES, MAX_IMAGE_BYTES, PRIVACY_VERSION, type Inquiry } from "../inquiry.ts";
+import { inquirySchema, sniffImage, trafficSource, composeMessage, PRODUCTION_TYPES, MAX_IMAGES, MAX_IMAGE_BYTES, PRIVACY_VERSION, type Inquiry } from "../inquiry.ts";
 
 export type Upload = { name: string; type: string; bytes: Uint8Array };
 export type Attachment = { path: string; name: string; type: string; size: number };
@@ -84,7 +84,7 @@ export async function submitInquiry(raw: unknown, uploads: Upload[], meta: { ip:
     name: q.name, company: q.company ?? null, email: q.email ?? null, phone: q.phone,
     kakao_id: q.kakaoId ?? null, instagram: q.instagram ?? null,
     production_type: q.productionType, items: q.items, quantity: q.quantity ?? null, budget: q.budget ?? null,
-    desired_delivery: q.desiredDelivery ?? null, message: q.message ?? null, attachments,
+    desired_delivery: q.desiredDelivery ?? null, message: composeMessage(q.details, q.message) ?? null, attachments,
     traffic_source: trafficSource(a),
     utm_source: a.utm_source ?? null, utm_medium: a.utm_medium ?? null, utm_campaign: a.utm_campaign ?? null,
     utm_content: a.utm_content ?? null, utm_term: a.utm_term ?? null, fbclid: a.fbclid ?? null,
@@ -97,7 +97,17 @@ export async function submitInquiry(raw: unknown, uploads: Upload[], meta: { ip:
 
   let saved: { id: string } | { duplicate: true };
   try {
-    saved = await deps.insert(row);
+    try {
+      saved = await deps.insert(row);
+    } catch (e) {
+      // DB에 새 상담 유형 마이그레이션이 아직 적용되지 않은 경우(check 제약 위반) → 옛 값으로 저장하고 실제 유형은 문의 내용 맨 앞에 남긴다
+      const t = PRODUCTION_TYPES.find((x) => x.value === row.production_type);
+      if ((e as { code?: string })?.code !== "23514" || !t || t.legacy === t.value) throw e;
+      console.warn("production_type check failed; saving with legacy type", t.value);
+      row.production_type = t.legacy;
+      row.message = [`[상담 유형] ${t.label}`, row.message].filter(Boolean).join("\n").slice(0, 3000);
+      saved = await deps.insert(row);
+    }
   } catch (e) {
     console.error("insert failed", e);
     await deps.removeUploads(attachments.map((x) => x.path)).catch(() => {});

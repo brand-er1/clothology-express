@@ -30,7 +30,7 @@ export const ITEMS = [
 ] as const;
 
 /** 기성품 단체복 카탈로그 품목 */
-export const CATALOG_ITEMS = ["라운드 반팔 티셔츠", "카라 반팔 티셔츠", "단체 맨투맨", "단체 후드티", "후드 집업", "바람막이"] as const;
+export const CATALOG_ITEMS = ["라운드 반팔 티셔츠", "카라 반팔 티셔츠", "단체 맨투맨", "단체 후드티", "후드 집업", "바람막이", "하프팬츠"] as const;
 
 /** 이전 신청서의 품목. 옛 페이지에서 온 전송도 받기 위해 허용만 한다. */
 const LEGACY_ITEMS = ["반팔·긴팔 티셔츠", "후드티·후드집업", "스커트·원피스", "자켓·점퍼", "단체복·유니폼"] as const;

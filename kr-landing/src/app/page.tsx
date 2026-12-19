@@ -182,7 +182,16 @@ export default function Page() {
           <div className="wrap">
             <p className="label">Portfolio</p>
             <h2 className="h2 mt-4">브랜더가 만든 제품</h2>
-            <div className="mt-10 grid gap-4 md:grid-cols-[1.4fr_1fr]">
+            <p className="lead mt-5 max-w-[720px]">브랜더의 기존 포트폴리오에서 다양한 의류 제작 사례를 확인해 보세요.</p>
+            <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {[{"name":"퍼포먼스 쇼츠","en":"PERFORMANCE SHORTS","image":"/portfolio/performance-shorts.webp"},{"name":"벌룬 카고 쇼츠","en":"BALLOON CARGO SHORTS","image":"/portfolio/balloon-cargo-shorts.webp"},{"name":"와이드 트라우저","en":"WIDE TROUSERS","image":"/portfolio/wide-trousers.webp"},{"name":"카모 헨리넥","en":"CAMO HENLEY","image":"/portfolio/camo-henley.webp"},{"name":"롤드 헴 롱슬리브","en":"ROLLED HEM LONG SLEEVE","image":"/portfolio/rolled-hem-long-sleeve.webp"},{"name":"버건디 레더 재킷","en":"BURGUNDY LEATHER JACKET","image":"/portfolio/burgundy-leather-jacket.webp"},{"name":"후드 풀오버","en":"HOOD PULLOVER","image":"/portfolio/hood-pullover.webp"},{"name":"히든 셔츠","en":"HIDDEN SHIRT","image":"/portfolio/hidden-shirt.webp"},{"name":"워크 재킷","en":"WORK JACKET","image":"/portfolio/work-jacket.webp"},{"name":"리브 하프집업","en":"RIB HALF-ZIP","image":"/portfolio/rib-half-zip.webp"},{"name":"테크니컬 셸","en":"TECHNICAL SHELL","image":"/portfolio/technical-shell.webp"},{"name":"스터드 후디","en":"STUDDED HOODIE","image":"/portfolio/studded-hoodie.webp"}].map((work) => (
+                <figure key={work.image} className="overflow-hidden border border-line bg-white">
+                  <div className="relative aspect-[4/5] bg-[#f2f3f5]"><Image src={work.image} alt={work.name} fill sizes="(max-width:768px) 50vw, (max-width:1024px) 33vw, 25vw" className="object-contain" /></div>
+                  <figcaption className="border-t border-line px-3 py-4 md:px-5"><b className="block">{work.name}</b><span className="text-[11px] text-sub">{work.en}</span></figcaption>
+                </figure>
+              ))}
+            </div>
+            <div className="mt-4 grid gap-4 md:grid-cols-[1.4fr_1fr]">
               <figure className="border border-line bg-white">
                 <div className="relative aspect-[4/3] bg-black"><Image src="/img/zip-hoodie-black.webp" alt="블랙 스트라이프 후드집업" fill sizes="(max-width:768px) 100vw, 58vw" className="object-contain p-[6%]" /></div>
                 <figcaption className="border-t border-line px-5 py-4"><b className="block">스트라이프 후드집업</b><span className="text-[14px] text-sub">원단 · 패턴 · 샘플 · 본생산</span></figcaption>

@@ -4,18 +4,66 @@ import { presetForm, goToForm } from "../Cta";
 import { track } from "@/lib/tracking";
 import { CATALOG_ITEMS } from "@/lib/inquiry";
 import type { CartLine } from "@/lib/form-questions";
-import { Garment } from "./Garment";
+import Image from "next/image";
 
-const PRODUCTS: { name: (typeof CATALOG_ITEMS)[number]; kind: string; spec: string }[] = [
-  { name: "라운드 반팔 티셔츠", kind: "tee", spec: "면 20수 · S~3XL" },
-  { name: "카라 반팔 티셔츠", kind: "polo", spec: "PK 원단 · S~3XL" },
-  { name: "단체 맨투맨", kind: "sweat", spec: "기모 / 무기모 · S~3XL" },
-  { name: "단체 후드티", kind: "hood", spec: "기모 / 무기모 · S~3XL" },
-  { name: "후드 집업", kind: "zip", spec: "기모 · S~3XL" },
-  { name: "바람막이", kind: "wind", spec: "나일론 · S~3XL" }
+const PRODUCTS: { name: (typeof CATALOG_ITEMS)[number]; spec: string; images: string[] }[] = [
+  {
+    "name": "라운드 반팔 티셔츠",
+    "spec": "기본 라운드넥 반팔 티셔츠",
+    "images": [
+      "/img/teamwear/tshirt-gray-front.webp",
+      "/img/teamwear/tshirt-white-front.webp",
+      "/img/teamwear/tshirt-black-front.png"
+    ]
+  },
+  {
+    "name": "카라 반팔 티셔츠",
+    "spec": "카라가 있는 단정한 폴로셔츠",
+    "images": [
+      "/img/teamwear/polo-gray-front.webp",
+      "/img/teamwear/polo-white.png",
+      "/img/teamwear/polo-black-front.webp"
+    ]
+  },
+  {
+    "name": "단체 맨투맨",
+    "spec": "두께감 있는 기본 맨투맨",
+    "images": [
+      "/img/teamwear/sweatshirt-gray-front.webp",
+      "/img/teamwear/sweatshirt-white-front.webp",
+      "/img/teamwear/sweatshirt-black-front.webp"
+    ]
+  },
+  {
+    "name": "하프팬츠",
+    "spec": "여름 단체복용 하프팬츠",
+    "images": [
+      "/img/teamwear/shorts-gray-front.webp",
+      "/img/teamwear/shorts-white-front.webp",
+      "/img/teamwear/shorts-black-front.webp"
+    ]
+  },
+  {
+    "name": "단체 후드티",
+    "spec": "기본 후드티",
+    "images": [
+      "/img/teamwear/hoodie-gray-front.webp",
+      "/img/teamwear/hoodie-white-front.webp",
+      "/img/teamwear/hoodie-black-front.webp"
+    ]
+  },
+  {
+    "name": "후드 집업",
+    "spec": "앞지퍼가 있는 후드집업",
+    "images": [
+      "/img/teamwear/ziphoodie-gray-front.webp",
+      "/img/teamwear/ziphoodie-white-front.webp",
+      "/img/teamwear/ziphoodie-black-front.webp"
+    ]
+  }
 ];
-const COLORS: [string, string][] = [["화이트", "#ffffff"], ["블랙", "#1b1b1b"], ["그레이", "#9a9a9a"], ["네이비", "#1f2b4a"], ["버건디", "#6e1628"], ["베이지", "#d8c8ac"]];
-const SIZES = ["사이즈 혼합", "S", "M", "L", "XL", "2XL", "3XL"];
+const COLORS: [string, string][] = [["그레이", "#8f8f8f"], ["화이트", "#ffffff"], ["블랙", "#1c1c1c"]];
+const SIZES = ["사이즈 혼합", "XS", "S", "M", "L", "XL", "2XL", "3XL"];
 const KEY = "brander_kr_cart_v1";
 
 export function TeamwearCatalog() {
@@ -36,7 +84,7 @@ export function TeamwearCatalog() {
             const ci = color[p.name] ?? 0;
             return (
               <li key={p.name} className="flex flex-col border border-line bg-white p-3">
-                <div className="flex aspect-square items-center justify-center bg-ivory"><Garment kind={p.kind} fill={COLORS[ci][1]} className="w-[68%]" /></div>
+                <div className="relative aspect-square overflow-hidden bg-ivory"><Image src={p.images[ci]} alt={`${p.name} ${COLORS[ci][0]} 디자인`} fill sizes="(max-width:768px) 50vw, 230px" className="object-contain" /></div>
                 <b className="mt-3 text-[15px]">{p.name}</b>
                 <span className="text-[13px] text-sub">{p.spec}</span>
                 <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={`${p.name} 컬러`}>

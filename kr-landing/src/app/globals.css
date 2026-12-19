@@ -14,14 +14,35 @@
   .label { @apply font-en text-[11px] font-medium uppercase tracking-[0.22em] text-burgundy; }
   .h2 { @apply text-[26px] font-bold leading-[1.45] tracking-ko md:text-[38px] md:leading-[1.4]; }
   .lead { @apply text-[15px] leading-[2] text-sub md:text-base; }
-  .btn { @apply inline-flex min-h-[54px] items-center justify-center gap-2 rounded-xl px-7 text-[15px] font-bold transition-colors; }
+  .btn { @apply inline-flex min-h-[54px] items-center justify-center gap-2 px-7 text-[15px] font-bold transition-colors; }
   .btn-primary { @apply btn bg-burgundy text-white hover:bg-burgundy-dark; }
   .btn-kakao { @apply btn bg-kakao text-[#191600] hover:brightness-95; }
   .btn-outline { @apply btn border border-ink bg-transparent text-ink hover:bg-ink hover:text-white; }
   .rule { @apply border-t border-ink; }
-  .field { @apply block w-full rounded-xl border border-[#cfc7bc] bg-white px-4 py-3 text-base text-ink placeholder:text-[#a59c95] focus:border-burgundy focus:outline-none focus:ring-1 focus:ring-burgundy; min-height: 52px; }
+  .field { @apply block w-full border border-[#cfc7bc] bg-white px-4 py-3 text-base text-ink placeholder:text-[#a59c95] focus:border-burgundy focus:outline-none focus:ring-1 focus:ring-burgundy; min-height: 52px; }
   .chip input { @apply sr-only; }
-  .chip span { @apply flex min-h-[48px] w-full cursor-pointer items-center justify-center rounded-lg border border-[#cfc7bc] bg-white px-1.5 text-center text-[14px] sm:px-3 sm:text-[15px] leading-snug transition-colors hover:border-ink; }
+  .chip span { @apply flex min-h-[48px] w-full cursor-pointer items-center justify-center border border-[#cfc7bc] bg-white px-1.5 text-center text-[14px] sm:px-3 sm:text-[15px] leading-snug transition-colors hover:border-ink; }
   .chip input:checked + span { @apply border-ink bg-ink font-bold text-white; }
   .chip input:focus-visible + span { outline: 2px solid #6e1628; outline-offset: 2px; }
 }
+
+/* 한국 랜딩: 절제된 라운드 UI — 기존 상담 기능과 레이아웃 유지 */
+.btn, .btn-primary, .btn-kakao, .btn-outline, .field { border-radius: 12px; }
+.chip span { border-radius: 10px; }
+#portfolio figure, #teamwear li[class*="flex-col"], #contact form, #contact #kakao,
+#budget .wrap > div, #ai .wrap > div[class*="border"], #seg-panel { border-radius: 20px; overflow: hidden; }
+#teamwear li[class*="flex-col"] > div:first-child { border-radius: 12px; background: white; }
+#teamwear li[class*="flex-col"] > button { border-radius: 12px; }
+#teamwear div[class*="self-start"][class*="border"] { border-radius: 20px; }
+#teamwear span[class*="bg-white"][class*="border-line"] { border-radius: 999px; }
+#teamwear p[class*="bg-burgundy-soft"] { border-radius: 12px; }
+#apparel ul[class*="gap-px"] { gap: 12px; border: 0; background: transparent; }
+#apparel ul[class*="gap-px"] > li { border-radius: 16px; border: 1px solid #e2ded9; }
+#apparel [role="tablist"] { gap: 8px; border: 0; }
+#apparel [role="tab"] { border-radius: 12px; border-width: 1px; }
+#seg-panel { margin-top: 12px; border-top-width: 1px; border-color: #e2ded9; }
+#portfolio figure div[class*="aspect-"] img { object-fit: contain; }
+#portfolio figure div[class*="bg-"] { background-color: #f5f4f2; }
+#portfolio figure div[class*="bg-black"] { background-color: #000; }
+#portfolio figure div[class*="bg-black"] img { padding: 6%; }
+#portfolio figure div[class*="md:h-"] { height: auto; aspect-ratio: 4 / 3; }

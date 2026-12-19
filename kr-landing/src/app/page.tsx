@@ -6,9 +6,9 @@ import { StickyBar } from "@/components/StickyBar";
 import { ConsentSettingsLink } from "@/components/ConsentBanner";
 import { HeroSlider } from "@/components/home/HeroSlider";
 import { SegmentTabs } from "@/components/home/SegmentTabs";
+import { FactorIcon } from "@/components/home/FactorIcon";
 import { BudgetPlanner } from "@/components/home/BudgetPlanner";
 import { TeamwearCatalog } from "@/components/home/TeamwearCatalog";
-import { Garment } from "@/components/home/Garment";
 import { siteConfig, kakaoEnabled } from "@/lib/config";
 
 // 제작 가이드(FAQ). 확정되지 않은 비용·기간은 상담 후 안내
@@ -28,8 +28,8 @@ const FAQ: [string, string][] = [
 const NAV: [string, string][] = [["#about", "회사소개"], ["#apparel", "브랜드 생산·납품"], ["#teamwear", "기성품 단체복"], ["#budget", "예산 맞춤 제작"], ["#process", "제작 프로세스"], ["#portfolio", "제작 포트폴리오"], ["#ai", "AI 디자인"], ["#guide", "제작 가이드"], ["#contact", "상담 신청"]];
 const STATS: [string, string][] = [["3,000+", "누적 고객 문의"], ["20장+", "국내 소량 생산 상담"], ["3개국", "생산 및 소싱 네트워크"], ["ONE-STOP", "의류 생산 솔루션"]];
 const SERVICES = ["의류 OEM·ODM", "브랜드 자체 제작 의류", "시즌별 신상품 개발", "원단 및 부자재 소싱", "패턴 및 샘플 개발", "소량 및 대량 생산", "기존 상품 리오더", "브랜드 라벨 및 패키징", "품질 검수 및 납품", "지속적인 생산 공급 계약", "고객 예산에 맞춘 생산 설계"];
-const ITEMS: [string, string][] = [["tee", "티셔츠"], ["sweat", "맨투맨"], ["hood", "후드티"], ["shirt", "셔츠"], ["pants", "팬츠"], ["skirt", "스커트"], ["dress", "원피스"], ["knit", "니트"], ["jacket", "자켓"], ["coat", "코트"], ["padding", "패딩"], ["sport", "스포츠웨어"]];
-const FACTORS: [string, string][] = [["원단 컨택 및 선정", "예산에 맞는 원단 대안 제시"], ["생산 수량 조율", "단가와 총액의 균형점"], ["봉제 공임", "공정 난이도에 따른 조정"], ["디자인 및 디테일", "원가에 영향이 큰 요소 정리"], ["부자재", "지퍼·단추·라벨 사양"], ["프린팅 및 후가공", "나염·자수·워싱 등"], ["국내외 생산 방식", "국내 소량 / 해외 대량 선택"]];
+const ITEMS: [string, string][] = [["tee", "티셔츠"], ["longtee", "긴팔 티셔츠"], ["sweat", "맨투맨"], ["hood", "후드티·후드집업"], ["shirt", "셔츠"], ["pants", "팬츠"], ["skirt", "스커트"], ["dress", "원피스"], ["knit", "니트"], ["jacket", "자켓"], ["coat", "코트"], ["padding", "패딩"], ["sport", "스포츠웨어"]];
+const FACTORS: [string, string, string][] = [["fabric", "원단 컨택 및 선정", "예산에 맞는 원단 대안 제시"], ["qty", "생산 수량 조율", "단가와 총액의 균형점"], ["sew", "봉제 공임", "공정 난이도에 따른 조정"], ["design", "디자인 및 디테일", "원가에 영향이 큰 요소 정리"], ["zip", "부자재", "지퍼·단추·라벨 사양"], ["print", "프린팅 및 후가공", "나염·자수·워싱 등"], ["factory", "국내외 생산 방식", "국내 소량 / 해외 대량 선택"]];
 const STEPS: [string, string][] = [["상담", "예산·수량·일정 확인"], ["생산 설계", "예산 맞춤 사양 제안과 견적"], ["소싱", "원단·부자재 컨택과 선정"], ["패턴·샘플", "샘플 제작과 핏 수정"], ["생산", "국내외 공장 생산 관리"], ["검수·납품", "품질 검수 후 납품"], ["리오더", "재생산과 지속 공급"]];
 const WEIGHTS: [string, string, number, string][] = [["브랜드 의류 생산 및 납품", "핵심 사업", 70, "OEM·ODM, 브랜드 자체 제작 의류, 시즌 신상품 개발, 리오더와 지속 공급 계약"], ["기성품 단체복 제작", "별도 사업", 20, "기업·학교·동아리·스포츠팀을 위한 비판매용 단체 의류"], ["AI 디자인 플랫폼", "기술 서비스", 10, "의류 기획과 제품 개발을 돕는 브랜더의 지원 도구"]];
 
@@ -112,12 +112,15 @@ export default function Page() {
             </ul>
 
             <div className="mt-16 flex flex-wrap items-end justify-between gap-2"><h3 className="text-[22px] font-bold">제작 가능 품목</h3><p className="text-[14px] text-sub">상의·하의·아우터·스포츠웨어 전 카테고리</p></div>
-            <ul className="mt-5 grid grid-cols-3 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+            <ul className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
               {ITEMS.map(([k, t]) => (
-                <li key={t} className="border border-line bg-white px-2 pb-3 pt-4 text-center text-[14px] font-bold">
-                  <Garment kind={k} className="mx-auto mb-1.5 h-14 w-14" />{t}
+                <li key={t} className="overflow-hidden rounded-2xl bg-[#f2f3f5] pb-4 text-center text-[15px] font-bold">
+                  <div className="relative aspect-square"><Image src={`/img/items/${k}.webp`} alt={`${t} 생산 예시`} fill sizes="(max-width:640px) 50vw, (max-width:1024px) 25vw, 160px" className="object-contain" /></div>{t}
                 </li>
               ))}
+              <li className="flex flex-col items-center justify-center rounded-2xl bg-[#f2f3f5] px-2 pb-4 text-center text-[15px] font-bold">
+                <div className="flex aspect-square w-full items-center justify-center"><span aria-hidden className="flex h-16 w-16 items-center justify-center rounded-full bg-[#dcdcde] text-4xl font-light text-white">+</span></div>기타 맞춤형 의류
+              </li>
             </ul>
 
             <h3 className="mt-16 text-[22px] font-bold">고객 유형별 생산 솔루션</h3>
@@ -126,23 +129,32 @@ export default function Page() {
         </section>
 
         {/* 예산 맞춤 제작 */}
-        <section id="budget" className="scroll-mt-28 bg-burgundy py-16 text-white md:py-24">
-          <div className="wrap">
-            <p className="font-en text-[11px] font-medium uppercase tracking-[0.22em] text-[#f2c4cd]">Budget-based Manufacturing</p>
-            <h2 className="h2 mt-4">당신의 예산에 맞춰<br />생산을 설계합니다.</h2>
-            <p className="mt-5 max-w-[720px] text-[16px] leading-[1.9] text-white/85">&ldquo;얼마면 되나요?&rdquo; 대신 &ldquo;이 예산으로 무엇을 만들 수 있을까요?&rdquo;에서 시작합니다. 총 제작 예산과 희망 수량을 확인한 뒤 아래 요소를 종합적으로 조율해, 예산 안에서 가장 좋은 제품을 만듭니다.</p>
-            <div className="mt-10 grid gap-10 lg:grid-cols-2">
-              <div>
-                <ul className="grid gap-px border border-white/25 bg-white/25 sm:grid-cols-2">
-                  {FACTORS.map(([t, d]) => <li key={t} className="bg-burgundy p-5"><b className="block">{t}</b><span className="text-[14px] text-white/75">{d}</span></li>)}
-                </ul>
-                <div className="mt-6 border border-white/40 p-5">
-                  <b className="block text-[17px]">생산대금 100% 선납 프로젝트 맞춤 지원</b>
-                  <p className="mt-2 text-[15px] leading-[1.8] text-white/85">생산대금을 100% 선납으로 진행하는 프로젝트는 계약 조건에 따라 샘플 개발 및 생산 준비 과정에서 맞춤형 지원이 가능합니다. 세부 조건은 상담 시 안내해 드립니다.</p>
-                </div>
-              </div>
-              <BudgetPlanner />
+        <section id="budget" className="scroll-mt-28 bg-[#1a1718] text-white">
+          <div className="relative overflow-hidden">
+            <Image src="/img/budget-desk.webp" alt="원단 스와치와 디자인 도면, 계산기가 놓인 예산 설계 작업대" fill sizes="100vw" className="object-cover object-right opacity-70" />
+            <div aria-hidden className="absolute inset-0 bg-gradient-to-b from-black/80 via-black/55 to-[#1a1718] md:bg-gradient-to-r md:from-black/90 md:via-black/60 md:to-black/10" />
+            <div className="wrap relative py-16 md:py-24">
+              <p className="font-en text-[12px] font-medium uppercase tracking-[0.18em] text-white/85">Budget-based Manufacturing</p>
+              <h2 className="h2 mt-4">당신의 예산에 맞춰<br />생산을 설계합니다.</h2>
+              <span aria-hidden className="mt-6 block h-[2px] w-20 bg-white/80" />
+              <p className="mt-6 max-w-[620px] text-[16px] leading-[1.9] text-white/85">원단부터 수량, 공임, 디테일까지 — 고객의 총 예산에 맞는 최적의 생산 방식을 제안합니다. &ldquo;얼마면 되나요?&rdquo; 대신 &ldquo;이 예산으로 무엇을 만들 수 있을까요?&rdquo;에서 시작합니다.</p>
+              <ul className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-7">
+                {FACTORS.map(([k, t, d], i) => (
+                  <li key={t} className={`flex flex-col items-center rounded-xl border border-white/20 bg-white/10 px-3 py-6 text-center backdrop-blur-md ${i === 6 ? "col-span-2 sm:col-span-1" : ""}`}>
+                    <FactorIcon k={k} />
+                    <b className="mt-4 text-[15px] leading-snug">{t}</b>
+                    <span className="mt-1.5 text-[12.5px] leading-snug text-white/70">{d}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
+          </div>
+          <div className="wrap grid gap-10 pb-16 md:pb-24 lg:grid-cols-2">
+            <div className="self-start border border-white/30 p-6">
+              <b className="block text-[18px]">생산대금 100% 선납 프로젝트 맞춤 지원</b>
+              <p className="mt-3 text-[15px] leading-[1.8] text-white/80">생산대금을 100% 선납으로 진행하는 프로젝트는 계약 조건에 따라 샘플 개발 및 생산 준비 과정에서 맞춤형 지원이 가능합니다. 세부 조건은 상담 시 안내해 드립니다.</p>
+            </div>
+            <BudgetPlanner />
           </div>
         </section>
 

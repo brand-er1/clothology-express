@@ -104,10 +104,10 @@ export default function Page() {
               </div>
               <CtaLink location="apparel_top" preset={{ productionType: "launch" }} className="btn-primary">생산 상담 신청</CtaLink>
             </div>
-            <ul className="mt-10 grid grid-cols-2 gap-px border border-ink bg-ink md:grid-cols-4">
+            <ul className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-4">
               {SERVICES.map((t) => {
                 const hl = t.includes("예산");
-                return <li key={t} className={`flex gap-2.5 p-5 text-[15px] font-bold md:text-[16px] ${hl ? "col-span-2 bg-burgundy text-white" : "bg-white"}`}><span className={`mt-[9px] h-1.5 w-1.5 shrink-0 ${hl ? "bg-white" : "bg-burgundy"}`} aria-hidden />{t}</li>;
+                return <li key={t} className={`flex gap-2.5 rounded-2xl border border-line p-5 text-[15px] font-bold md:text-[16px] ${hl ? "col-span-2 bg-burgundy text-white" : "bg-white"}`}><span className={`mt-[9px] h-1.5 w-1.5 shrink-0 ${hl ? "bg-white" : "bg-burgundy"}`} aria-hidden />{t}</li>;
               })}
             </ul>
 
@@ -150,7 +150,7 @@ export default function Page() {
             </div>
           </div>
           <div className="wrap grid gap-10 pb-16 md:pb-24 lg:grid-cols-2">
-            <div className="self-start border border-white/30 p-6">
+            <div className="self-start rounded-2xl border border-white/30 p-6">
               <b className="block text-[18px]">생산대금 100% 선납 프로젝트 맞춤 지원</b>
               <p className="mt-3 text-[15px] leading-[1.8] text-white/80">생산대금을 100% 선납으로 진행하는 프로젝트는 계약 조건에 따라 샘플 개발 및 생산 준비 과정에서 맞춤형 지원이 가능합니다. 세부 조건은 상담 시 안내해 드립니다.</p>
             </div>
@@ -185,19 +185,19 @@ export default function Page() {
             <p className="lead mt-5 max-w-[720px]">브랜더의 기존 포트폴리오에서 다양한 의류 제작 사례를 확인해 보세요.</p>
             <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
               {[{"name":"퍼포먼스 쇼츠","en":"PERFORMANCE SHORTS","image":"/portfolio/performance-shorts.webp"},{"name":"벌룬 카고 쇼츠","en":"BALLOON CARGO SHORTS","image":"/portfolio/balloon-cargo-shorts.webp"},{"name":"와이드 트라우저","en":"WIDE TROUSERS","image":"/portfolio/wide-trousers.webp"},{"name":"카모 헨리넥","en":"CAMO HENLEY","image":"/portfolio/camo-henley.webp"},{"name":"롤드 헴 롱슬리브","en":"ROLLED HEM LONG SLEEVE","image":"/portfolio/rolled-hem-long-sleeve.webp"},{"name":"버건디 레더 재킷","en":"BURGUNDY LEATHER JACKET","image":"/portfolio/burgundy-leather-jacket.webp"},{"name":"후드 풀오버","en":"HOOD PULLOVER","image":"/portfolio/hood-pullover.webp"},{"name":"히든 셔츠","en":"HIDDEN SHIRT","image":"/portfolio/hidden-shirt.webp"},{"name":"워크 재킷","en":"WORK JACKET","image":"/portfolio/work-jacket.webp"},{"name":"리브 하프집업","en":"RIB HALF-ZIP","image":"/portfolio/rib-half-zip.webp"},{"name":"테크니컬 셸","en":"TECHNICAL SHELL","image":"/portfolio/technical-shell.webp"},{"name":"스터드 후디","en":"STUDDED HOODIE","image":"/portfolio/studded-hoodie.webp"}].map((work) => (
-                <figure key={work.image} className="overflow-hidden border border-line bg-white">
-                  <div className="relative aspect-[4/5] bg-[#f2f3f5]"><Image src={work.image} alt={work.name} fill sizes="(max-width:768px) 50vw, (max-width:1024px) 33vw, 25vw" className="object-contain" /></div>
+                <figure key={work.image} className="overflow-hidden rounded-2xl border border-line bg-white">
+                  <div className="relative aspect-[4/5] bg-[#f5f4f2]"><Image src={work.image} alt={work.name} fill sizes="(max-width:768px) 50vw, (max-width:1024px) 33vw, 25vw" className="object-contain p-[8%]" /></div>
                   <figcaption className="border-t border-line px-3 py-4 md:px-5"><b className="block">{work.name}</b><span className="text-[11px] text-sub">{work.en}</span></figcaption>
                 </figure>
               ))}
             </div>
             <div className="mt-4 grid gap-4 md:grid-cols-[1.4fr_1fr]">
-              <figure className="border border-line bg-white">
+              <figure className="overflow-hidden rounded-2xl border border-line bg-white">
                 <div className="relative aspect-[4/3] bg-black"><Image src="/img/zip-hoodie-black.webp" alt="블랙 스트라이프 후드집업" fill sizes="(max-width:768px) 100vw, 58vw" className="object-contain p-[6%]" /></div>
                 <figcaption className="border-t border-line px-5 py-4"><b className="block">스트라이프 후드집업</b><span className="text-[14px] text-sub">원단 · 패턴 · 샘플 · 본생산</span></figcaption>
               </figure>
-              <figure className="border border-line bg-white">
-                <div className="relative aspect-[4/3] bg-black md:aspect-auto md:h-[calc(100%-73px)]"><Image src="/img/zip-hoodie-orange.webp" alt="오렌지 스트라이프 후드집업 뒷면 프린트" fill sizes="(max-width:768px) 100vw, 42vw" className="object-cover" /></div>
+              <figure className="overflow-hidden rounded-2xl border border-line bg-white">
+                <div className="relative aspect-[4/3] bg-black"><Image src="/img/zip-hoodie-orange.webp" alt="오렌지 스트라이프 후드집업 뒷면 프린트" fill sizes="(max-width:768px) 100vw, 42vw" className="object-contain p-[6%]" /></div>
                 <figcaption className="border-t border-line px-5 py-4"><b className="block">컬러 전개 · 백 프린트</b><span className="text-[14px] text-sub">같은 패턴으로 컬러와 프린트 변형</span></figcaption>
               </figure>
             </div>
@@ -211,9 +211,9 @@ export default function Page() {
             <h2 className="h2 mt-4">우리만의 단체복을<br />더 쉽고 합리적으로.</h2>
             <p className="lead mt-5 max-w-[720px]">기성 의류에 기업 로고, 단체명, 원하는 디자인을 나염·자수·DTF 전사로 적용해 단체복을 제작합니다.</p>
             <div className="mt-6 flex flex-wrap gap-2 text-[14px]">
-              {["기업 유니폼", "대학교·학과 단체복", "동아리 단체복", "스포츠팀·러닝크루", "교회·행사 단체복", "매장·직원 유니폼", "나염", "자수", "DTF 전사"].map((t) => <span key={t} className="border border-line bg-white px-3 py-1.5">{t}</span>)}
+              {["기업 유니폼", "대학교·학과 단체복", "동아리 단체복", "스포츠팀·러닝크루", "교회·행사 단체복", "매장·직원 유니폼", "나염", "자수", "DTF 전사"].map((t) => <span key={t} className="rounded-full border border-line bg-white px-3 py-1.5">{t}</span>)}
             </div>
-            <p className="mt-6 border-l-[3px] border-burgundy bg-burgundy-soft px-5 py-4 text-[15px] leading-[1.8]">기성품 단체복은 <b>비판매용 단체 의류</b> 전용 서비스입니다. 판매할 의류를 새로 만들고 싶다면 <a href="#apparel" className="font-bold underline underline-offset-4">브랜드 의류 생산·납품</a>으로 상담해 주세요.</p>
+            <p className="mt-6 rounded-xl border-l-[3px] border-burgundy bg-burgundy-soft px-5 py-4 text-[15px] leading-[1.8]">기성품 단체복은 <b>비판매용 단체 의류</b> 전용 서비스입니다. 판매할 의류를 새로 만들고 싶다면 <a href="#apparel" className="font-bold underline underline-offset-4">브랜드 의류 생산·납품</a>으로 상담해 주세요.</p>
             <div className="mt-10"><TeamwearCatalog /></div>
           </div>
         </section>
@@ -226,7 +226,7 @@ export default function Page() {
               <h2 className="h2 mt-4">기획은 더 빠르게,<br />개발은 더 정확하게.</h2>
               <p className="mt-5 text-[16px] leading-[1.9] text-[#b7adaa]">브랜더 AI 디자인 플랫폼은 고객의 의류 기획과 제품 개발을 돕는 기술 기반 서비스입니다. 아이디어를 시안으로 먼저 확인하고, 그 결과를 생산 상담으로 이어갈 수 있습니다.</p>
             </div>
-            <div className="border border-[#3a3234] p-7">
+            <div className="rounded-2xl border border-[#3a3234] p-7">
               <b className="text-[19px]">브랜더 AI 디자인 플랫폼</b>
               <p className="mt-2 text-[15px] text-[#b7adaa]">아이디어를 의류 디자인 시안으로 만들고, 완성한 시안으로 바로 생산 상담을 신청하세요.</p>
               <a href={siteConfig.brand.mainSite} target="_blank" rel="noopener" data-cta="ai_platform" className="btn-primary mt-6 w-full">AI 디자인 시작하기 →</a>
@@ -268,7 +268,7 @@ export default function Page() {
                 <li className="flex gap-3"><span className="font-en text-burgundy">—</span>참고 이미지는 손그림 스케치도 괜찮아요.</li>
               </ul>
               {kakao || siteConfig.tel ? (
-                <div className="mt-10 border border-ink bg-white p-6" id="kakao">
+                <div className="mt-10 rounded-2xl border border-line bg-white p-6" id="kakao">
                   <p className="text-[16px] font-bold">카카오톡·전화로도 상담할 수 있어요</p>
                   <p className="mt-2 text-[14px] leading-relaxed text-sub">신청서 작성이 번거롭다면 카카오톡으로 디자인 이미지를 바로 보내 주세요.</p>
                   <div className="mt-5 flex flex-col gap-3 sm:flex-row">

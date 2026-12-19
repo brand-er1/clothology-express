@@ -83,8 +83,8 @@ export function TeamwearCatalog() {
           {PRODUCTS.map((p) => {
             const ci = color[p.name] ?? 0;
             return (
-              <li key={p.name} className="flex flex-col border border-line bg-white p-3">
-                <div className="relative aspect-square overflow-hidden bg-ivory"><Image src={p.images[ci]} alt={`${p.name} ${COLORS[ci][0]} 디자인`} fill sizes="(max-width:768px) 50vw, 230px" className="object-contain" /></div>
+              <li key={p.name} className="flex flex-col rounded-2xl border border-line bg-white p-3">
+                <div className="relative aspect-square overflow-hidden rounded-xl bg-white"><Image src={p.images[ci]} alt={`${p.name} ${COLORS[ci][0]} 디자인`} fill sizes="(max-width:768px) 50vw, 230px" className="object-contain p-[5%]" /></div>
                 <b className="mt-3 text-[15px]">{p.name}</b>
                 <span className="text-[13px] text-sub">{p.spec}</span>
                 <div className="mt-2 flex flex-wrap gap-1.5" role="group" aria-label={`${p.name} 컬러`}>
@@ -93,7 +93,7 @@ export function TeamwearCatalog() {
                       className={`relative h-7 w-7 rounded-full border border-[#9a918c] after:absolute after:-inset-2 after:content-[''] ${ci === j ? "outline outline-2 outline-offset-2 outline-burgundy" : ""}`} style={{ background: c }} />
                   ))}
                 </div>
-                <button type="button" className="mt-auto min-h-[44px] border border-ink pt-0 text-[14px] font-bold hover:bg-ink hover:text-white [margin-top:12px]"
+                <button type="button" className="mt-auto min-h-[44px] rounded-xl border border-ink pt-0 text-[14px] font-bold hover:bg-ink hover:text-white [margin-top:12px]"
                   onClick={() => { save([...cart, { item: p.name, color: COLORS[ci][0], size: SIZES[0], qty: 20 }]); setAdded(p.name); track("SelectItem", { item: p.name, location: "teamwear_catalog" }); setTimeout(() => setAdded(""), 1500); }}>
                   {added === p.name ? "담았습니다 ✓" : "견적에 담기"}
                 </button>
@@ -102,7 +102,7 @@ export function TeamwearCatalog() {
           })}
         </ul>
       </div>
-      <div className="self-start border border-ink bg-white p-5 lg:sticky lg:top-36">
+      <div className="self-start rounded-2xl border border-line bg-white p-5 lg:sticky lg:top-36">
         <p className="flex justify-between text-[16px] font-bold"><span>견적 바구니</span><span className="text-burgundy">{cart.length}개 품목 · {total}장</span></p>
         {cart.length ? (
           <ul className="mt-3">

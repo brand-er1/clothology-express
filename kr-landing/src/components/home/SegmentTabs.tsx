@@ -16,14 +16,14 @@ export function SegmentTabs() {
   const s = SEG[i];
   return (
     <div className="mt-6">
-      <div role="tablist" aria-label="고객 유형" className="grid grid-cols-3 border-b border-ink"
+      <div role="tablist" aria-label="고객 유형" className="grid grid-cols-3 gap-2"
         onKeyDown={(e) => { if (e.key === "ArrowRight") setI((i + 1) % 3); if (e.key === "ArrowLeft") setI((i + 2) % 3); }}>
         {SEG.map((x, j) => (
           <button key={x.k} role="tab" type="button" id={`seg-${x.k}`} aria-selected={i === j} aria-controls="seg-panel" tabIndex={i === j ? 0 : -1} onClick={() => setI(j)}
-            className={`min-h-[56px] border border-b-0 px-2 text-[14px] font-bold md:text-[16px] ${i === j ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink"}`}>{x.t}</button>
+            className={`min-h-[56px] rounded-xl border px-2 text-[14px] font-bold md:text-[16px] ${i === j ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink"}`}>{x.t}</button>
         ))}
       </div>
-      <div role="tabpanel" id="seg-panel" aria-labelledby={`seg-${s.k}`} className="grid gap-8 border border-t-0 border-ink bg-white p-6 md:grid-cols-[0.9fr_1.1fr] md:p-10">
+      <div role="tabpanel" id="seg-panel" aria-labelledby={`seg-${s.k}`} className="mt-3 grid gap-8 rounded-2xl border border-line bg-white p-6 md:grid-cols-[0.9fr_1.1fr] md:p-10">
         <div>
           <p className="text-[13px] font-bold text-burgundy">{s.t}</p>
           <h4 className="mt-2 text-[22px] font-bold leading-snug md:text-[26px]">{s.h}</h4>

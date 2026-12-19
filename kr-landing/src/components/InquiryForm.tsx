@@ -26,8 +26,8 @@ async function compress(file: File): Promise<Img> {
   } finally { URL.revokeObjectURL(url); }
 }
 
-function Req() { return <span className="ml-2 bg-burgundy px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white">필수</span>; }
-function Opt() { return <span className="ml-2 border border-[#cfc7bc] px-1.5 py-0.5 text-[10px] tracking-wider text-sub">선택</span>; }
+function Req() { return <span className="ml-2 rounded-full bg-burgundy px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-white">필수</span>; }
+function Opt() { return <span className="ml-2 rounded-full border border-[#cfc7bc] px-1.5 py-0.5 text-[10px] tracking-wider text-sub">선택</span>; }
 
 export function InquiryForm() {
   const router = useRouter();
@@ -143,7 +143,7 @@ export function InquiryForm() {
   const typeLabel = PRODUCTION_TYPES.find((p) => p.value === productionType)?.label ?? "";
 
   return (
-    <form ref={formRef} onSubmit={onSubmit} onFocus={start} onChange={start} noValidate aria-label="상담 신청서" className="border border-ink bg-white p-5 md:p-10">
+    <form ref={formRef} onSubmit={onSubmit} onFocus={start} onChange={start} noValidate aria-label="상담 신청서" className="rounded-2xl border border-line bg-white p-5 md:rounded-3xl md:p-10">
       {test && <p className="mb-6 bg-[#1f5f99] px-3 py-2 text-[13px] text-white">테스트 모드: 테스트 데이터로 저장되고, 광고 전환 이벤트는 보내지 않습니다.</p>}
       <div className="absolute -left-[9999px] h-px w-px overflow-hidden" aria-hidden><label>Website<input name="website" tabIndex={-1} autoComplete="off" /></label></div>
 
@@ -173,7 +173,7 @@ export function InquiryForm() {
               <div>
                 <span className={legend}>선택 품목<Opt /></span>
                 {cart.length ? (
-                  <ul className="grid gap-1 border border-line bg-paper p-4 text-[14px]">
+                  <ul className="grid gap-1 rounded-xl border border-line bg-paper p-4 text-[14px]">
                     {cart.map((l, i) => <li key={i} className="flex justify-between gap-3"><span>{l.item} · {l.color} · {l.size}</span><span className="font-bold">{l.qty}장</span></li>)}
                     <li className="mt-1"><a href="#teamwear" className="text-[13px] text-sub underline">카탈로그에서 수정하기</a></li>
                   </ul>

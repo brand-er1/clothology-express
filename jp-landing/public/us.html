@@ -29,7 +29,8 @@ figure{margin:0;background:#edeae4;position:relative;padding:6% 5% 4%}figure img
 .services{border-block:1px solid #ccc5bb;grid-template-columns:repeat(3,1fr);align-items:start}h3{font-size:32px;margin:14px 0;letter-spacing:-.035em}h2{font-size:clamp(42px,5vw,74px)}#quote{align-items:start}form{gap:16px;padding:0}label{font-size:14px;min-width:0}input:not([type=checkbox]),textarea,select{width:100%;border:1px solid #c9c1b7;background:white;font:16px Arial;padding:13px;margin-top:6px;border-radius:0;color:inherit}
 .wide,button,output{grid-column:1/-1}footer{border-top:1px solid #ccc5bb;font-size:13px}output{color:var(--wine);font-weight:bold}
 @media(max-width:790px){section,.services{grid-template-columns:1fr;padding:38px 0;gap:26px}header a{font-size:14px}strong{font-size:19px}h1{font-size:clamp(46px,11vw,70px)}figure{padding:3% 5%}figure img{height:34vh}.services{gap:18px}h3{margin:6px 0}.services p{margin:6px 0}form{grid-template-columns:1fr}footer{flex-wrap:wrap;gap:12px}}
-</style>
+html{scroll-padding-top:120px}body{background:white;color:#191617;--wine:#6e1628}header,nav,section,.strip,footer{max-width:none;padding:80px max(5%,(100% - 1140px)/2)}header,nav{background:white;position:sticky;top:0;z-index:5;padding-block:0;height:66px}nav{top:66px;height:45px;display:flex;align-items:center;gap:26px;overflow:auto;white-space:nowrap;border-bottom:1px solid #eee;font-size:14px}nav a{color:inherit;text-decoration:none}nav a:hover{color:var(--wine)}section{display:block}h1,h2,h3{font:750 clamp(30px,4vw,40px)/1.18 Arial;letter-spacing:-.045em;margin:16px 0 26px}h1{font-size:clamp(40px,5vw,68px)}h3{font-size:24px}p{max-width:68ch;line-height:1.8}small{font:bold 11px Arial;letter-spacing:2px}button,.cta,input:not([type=checkbox]),textarea,select{border-radius:12px}header .cta{margin:0;padding:12px 18px;font-size:14px}button:hover,.cta:hover{opacity:.86}.dark,#hero{background:#1a1718 center/cover;color:white}.dark :is(p,small,a),#hero :is(p,small,a){color:white}.dark .cta,#hero .cta,#hero button{background:white;color:#191617}#hero{min-height:640px;display:flex;flex-direction:column;justify-content:center;align-items:start;background-position:70% center}#hero p{max-width:490px}#hero button{padding:10px 14px;margin:24px 5px 0 0;border-radius:24px}#hero button[aria-pressed=true],button[aria-pressed=true]{background:var(--wine);color:white}.strip,.grid,#quote{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}.strip{padding-block:34px;text-align:center;border-bottom:1px solid #ddd}.strip b{display:block;font-size:30px}.cream,#quote{background:#f8f6f1}.three{grid-template-columns:repeat(3,minmax(0,1fr))}.items{grid-template-columns:repeat(7,minmax(0,1fr))}.grid{margin:28px 0}.grid article,form,.panel{background:white;border:1px solid #e8e5e1;padding:24px;border-radius:20px;min-width:0;color:#191617}.gallery article, .items article{padding:0 0 16px;text-align:center;overflow:hidden;font-size:14px;font-weight:bold}.grid img{display:block;width:100%;aspect-ratio:1;object-fit:contain;margin-bottom:16px}#portfolio img{aspect-ratio:4/5;background:#f2f3f5}.panel{margin-top:24px}.panel p{color:#544e49}.panel :is(a,b){color:var(--wine)}.panel a.cta{background:var(--wine);color:white}button.choice{background:#edeae6;color:#191617;padding:12px}button.choice[aria-pressed=true]{background:var(--wine);color:white}details{padding:22px 0;border-bottom:1px solid #ddd}summary{cursor:pointer;font-weight:bold}#quote{grid-template-columns:2fr 3fr}footer{padding-block:36px}form{grid-template-columns:repeat(2,minmax(0,1fr))}em{font-style:normal}
+@media(max-width:790px){section{padding-block:54px}.grid,.strip{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.three,#quote,form{grid-template-columns:1fr}.strip{font-size:13px}.strip b{font-size:23px}#hero{min-height:560px;padding-block:44px}#hero button{padding:10px}.panel,form{padding:16px}header .cta{font-size:12px;padding:11px}nav{gap:18px}.grid article{overflow-wrap:anywhere}}</style>
 <!-- Meta Pixel Code -->
 <script>
 !function(f,b,e,v,n,t,s)
@@ -48,20 +49,52 @@ src="https://www.facebook.com/tr?id=1216696009252721&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
 </head><body>
-<header><strong><img src="/img/logo.png" width="21" alt="">BRAND-ER</strong><a href="#quote">Request pricing ↗</a></header>
+<header><strong><img src="/img/logo.png" width="21" alt="">BRAND-ER</strong><a class="cta" href="#quote">Request pricing ↗</a></header>
+<nav><a href="#about">About</a><a href="#apparel">Apparel</a><a href="#teamwear">Teamwear</a><a href="#budget">Budget</a><a href="#process">Process</a><a href="#portfolio">Portfolio</a><a href="#ai">AI design</a><a href="#guide">Guide</a><a href="#quote">Quote</a></nav>
 <main>
-<section><div><small>Korea &nbsp; / &nbsp; U.S. brand services</small>
-<h1>Small batches.<br><em>Your own fit.</em></h1>
-<p>Make your first run in South Korea with as few as 20 pieces on select styles. We source fabrics, develop patterns and make a sample for you to approve before production.</p>
-<p><b>Custom pricing consultations available.</b><br>Share your target cost per piece. We’ll explore fabrics, finishes and order sizes that could work for your budget.</p>
-<a class="cta" href="#quote">Get a custom quote &nbsp; ↗</a></div>
-<figure><img id="look" src="/img/zip-hoodie-black.webp" alt="Black striped zip hoodie"><figcaption><span id="caption">01 / 02 · Black zip hoodie</span><button id="switch" type="button">Next color →</button></figcaption></figure></section>
-<div class="services">
-<article><small>01 / Development</small><h3>Cut &amp; sew</h3><p>Start with a sketch or a reference piece. We’ll work through fabric weight, measurements and fit with you.</p></article>
-<article><small>02 / Team orders</small><h3>Print &amp; embroidery</h3><p>Choose ready-made blanks for staff uniforms, event tees or merch. Tell us where you want your artwork placed.</p></article>
-<article><small>03 / Finishing</small><h3>Labels &amp; packing</h3><p>Choose woven labels, hangtags and individual packaging. We check finished garments before dispatch.</p></article>
-</div>
-<section id="quote"><div><small>Pricing consultation / USD</small><h2>What are you<br><em>making?</em></h2>
+<section id="hero" style="background-image:linear-gradient(90deg,#000d,#0004),url(https://brander-kr.vercel.app/img/hero-studio.webp)">
+<div data-slide="https://brander-kr.vercel.app/img/hero-studio.webp" ><small>01 · Apparel manufacturing</small><h1>You build the brand.<br>We make the clothes.</h1><p>From your first sketch to a finished collection, our team in Korea manages sourcing, samples, production and delivery.</p><a class="cta" href="#quote" data-service="original">Request pricing ↗</a> &nbsp; <a href="#apparel">Explore production</a></div>
+<div data-slide="https://brander-kr.vercel.app/img/hero-sample.webp" hidden><small>02 · Budget planning</small><h1>What can you make<br>on your budget?</h1><p>Share your target quantity and cost per piece. We’ll compare fabrics, trims and construction options.</p><a class="cta" href="#quote" data-service="original">Request pricing ↗</a> &nbsp; <a href="#budget">Plan your budget</a></div>
+<div data-slide="https://brander-kr.vercel.app/img/hero-range.webp" hidden><small>03 · Production partnerships</small><h1>From a first run<br>to repeat orders.</h1><p>Develop seasonal styles and plan replenishment with one production team.</p><a class="cta" href="#quote" data-service="original">Request pricing ↗</a> &nbsp; <a href="#process">See the process</a></div>
+<div data-slide="https://brander-kr.vercel.app/img/hero-teamwear-brand-er.webp" hidden><small>04 · Teamwear</small><h1>Your logo.<br>Your team colors.</h1><p>Choose a ready-made style and add your logo with printing or embroidery.</p><a class="cta" href="#quote" data-service="teamwear">Request pricing ↗</a> &nbsp; <a href="#teamwear">Browse the catalog</a></div>
+<div><button aria-label="Previous slide">←</button><button aria-pressed="true">01</button><button aria-pressed="false">02</button><button aria-pressed="false">03</button><button aria-pressed="false">04</button><button aria-label="Next slide">→</button><button id="pause">Pause</button></div></section>
+<div class="strip"><div><b>3,000+</b>Customer inquiries</div><div><b>20+</b>Pieces on select Korean runs</div><div><b>3 countries</b>Sourcing network</div><div><b>One team</b>Design to delivery</div></div>
+<section id="about"><small>About</small><h2>Apparel production for brands and businesses</h2><p>BRAND-ER manages fabric sourcing, pattern development, sampling, factory coordination and final inspection. You choose the fit, finish and price point for your customers.</p><div class="grid three"><article><h3>Custom apparel</h3>Original collections, seasonal releases and reorders.</article><article><h3>Teamwear</h3>Printed or embroidered uniforms for groups and staff.</article><article><h3>AI design</h3>Visualize a garment before developing a sample.</article></div></section>
+<section id="apparel" class="cream"><small>Business 01 · Apparel manufacturing &amp; supply</small><h2>You build the brand.<br>We make the clothes.</h2><p>Bring a tech pack or develop a new style with us. We handle small and large production runs, custom labels, packaging and quality checks.</p><a class="cta" href="#quote" data-service="original">Discuss production ↗</a>
+<h3>What we make</h3><div class="grid items"><article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/img/items/tee.webp">T-shirts</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/img/items/longtee.webp">Long sleeves</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/img/items/sweat.webp">Sweatshirts</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/img/items/hood.webp">Hoodies</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/img/items/shirt.webp">Shirts</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/img/items/pants.webp">Pants</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/img/items/skirt.webp">Skirts</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/img/items/dress.webp">Dresses</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/img/items/knit.webp">Knitwear</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/img/items/jacket.webp">Jackets</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/img/items/coat.webp">Coats</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/img/items/padding.webp">Puffers</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/img/items/sport.webp">Sportswear</article><article style="align-content:center">Other styles</article></div>
+<h3>Production by brand stage</h3><button class="choice" aria-pressed="true" data-info="Start with a sketch, choose fabrics and approve your first sample. Select styles start at 20 pieces in Korea.">First collection</button> <button class="choice" aria-pressed="false" data-info="Send an existing sample or technical specifications to refine the fit, compare costs and plan reorders.">Growing brand</button> <button class="choice" aria-pressed="false" data-info="Plan seasonal development, inspection standards and repeat deliveries across multiple styles.">Enterprise</button><div class="panel" id="stage"></div></section>
+<section class="dark" id="budget" style="background-image:linear-gradient(90deg,#161315fa,#16131599),url(https://brander-kr.vercel.app/img/budget-desk.webp)"><small>Budget-based manufacturing</small><h2>Plan production around your budget.</h2><p>We compare fabric weight, quantity, sewing time, design details, trims, printing and production location to meet your target. With full prepayment, your agreement may include fabric selection and sample development support.</p>
+<div class="panel"><h3>Budget planner</h3><label>Total production budget (USD)<input id="total" type="number" min=".01" step=".01" value="3000"></label><label>Pieces<input id="pieces" type="number" min="1" max="10000000" value="100"></label><h3 id="unit" aria-live="polite"></h3><p>This is a spending target. Sample fees, freight and import costs may affect your final cost.</p><button id="apply">Use this budget ↗</button></div></section>
+<section id="process"><small>Process</small><h2>From your first inquiry to your next order</h2><div class="grid"><article><small>Step 01</small><h3>Consultation</h3>Budget, quantities and timing</article><article><small>Step 02</small><h3>Quote</h3>Specifications and pricing</article><article><small>Step 03</small><h3>Sourcing</h3>Fabric and trims</article><article><small>Step 04</small><h3>Sampling</h3>Pattern, fit and approval</article><article><small>Step 05</small><h3>Production</h3>Cutting and sewing</article><article><small>Step 06</small><h3>Delivery</h3>Inspection and shipping</article><article><small>Step 07</small><h3>Reorders</h3>Repeat runs and new colors</article></div><p>Samples typically take 2–3 weeks. We confirm production timing once we know your style, quantity and factory location.</p></section>
+<section id="portfolio" class="cream"><small>Portfolio</small><h2>Made by BRAND-ER</h2><div class="grid gallery"><article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/portfolio/performance-shorts.webp">PERFORMANCE SHORTS</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/portfolio/balloon-cargo-shorts.webp">BALLOON CARGO SHORTS</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/portfolio/wide-trousers.webp">WIDE TROUSERS</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/portfolio/camo-henley.webp">CAMO HENLEY</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/portfolio/rolled-hem-long-sleeve.webp">ROLLED HEM LONG SLEEVE</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/portfolio/burgundy-leather-jacket.webp">BURGUNDY LEATHER JACKET</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/portfolio/hood-pullover.webp">HOOD PULLOVER</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/portfolio/hidden-shirt.webp">HIDDEN SHIRT</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/portfolio/work-jacket.webp">WORK JACKET</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/portfolio/rib-half-zip.webp">RIB HALF-ZIP</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/portfolio/technical-shell.webp">TECHNICAL SHELL</article>
+<article><img loading="lazy" alt="" src="https://brander-kr.vercel.app/portfolio/studded-hoodie.webp">STUDDED HOODIE</article>
+<article><img loading="lazy" alt="" src="/img/zip-hoodie-black.webp">STRIPED ZIP HOODIE</article>
+<article><img loading="lazy" alt="" src="/img/zip-hoodie-orange.webp">BACK PRINT VARIATION</article></div></section>
+<section id="teamwear"><small>Business 02 · Custom teamwear &amp; uniforms</small><h2>Choose a style. Add your logo.</h2><p>For staff, schools, clubs and sports teams, we offer screen printing, embroidery and DTF transfers on ready-made garments. For resale, choose <a href="#apparel">custom apparel</a>.</p><div class="grid three gallery"><article><img loading="lazy" alt="Crewneck tee" src="https://brander-kr.vercel.app/img/teamwear/tshirt-gray-front.webp"><h3>Crewneck tee</h3><button class="choice" aria-pressed="true" data-img="https://brander-kr.vercel.app/img/teamwear/tshirt-gray-front.webp">Gray</button> <button class="choice" aria-pressed="false" data-img="https://brander-kr.vercel.app/img/teamwear/tshirt-white-front.webp">White</button> <button class="choice" aria-pressed="false" data-img="https://brander-kr.vercel.app/img/teamwear/tshirt-black-front.png">Black</button><br><button data-add="Crewneck tee">Add to quote +</button></article><article><img loading="lazy" alt="Polo shirt" src="https://brander-kr.vercel.app/img/teamwear/polo-gray-front.webp"><h3>Polo shirt</h3><button class="choice" aria-pressed="true" data-img="https://brander-kr.vercel.app/img/teamwear/polo-gray-front.webp">Gray</button> <button class="choice" aria-pressed="false" data-img="https://brander-kr.vercel.app/img/teamwear/polo-white.png">White</button> <button class="choice" aria-pressed="false" data-img="https://brander-kr.vercel.app/img/teamwear/polo-black-front.webp">Black</button><br><button data-add="Polo shirt">Add to quote +</button></article><article><img loading="lazy" alt="Sweatshirt" src="https://brander-kr.vercel.app/img/teamwear/sweatshirt-gray-front.webp"><h3>Sweatshirt</h3><button class="choice" aria-pressed="true" data-img="https://brander-kr.vercel.app/img/teamwear/sweatshirt-gray-front.webp">Gray</button> <button class="choice" aria-pressed="false" data-img="https://brander-kr.vercel.app/img/teamwear/sweatshirt-white-front.webp">White</button> <button class="choice" aria-pressed="false" data-img="https://brander-kr.vercel.app/img/teamwear/sweatshirt-black-front.webp">Black</button><br><button data-add="Sweatshirt">Add to quote +</button></article><article><img loading="lazy" alt="Shorts" src="https://brander-kr.vercel.app/img/teamwear/shorts-gray-front.webp"><h3>Shorts</h3><button class="choice" aria-pressed="true" data-img="https://brander-kr.vercel.app/img/teamwear/shorts-gray-front.webp">Gray</button> <button class="choice" aria-pressed="false" data-img="https://brander-kr.vercel.app/img/teamwear/shorts-white-front.webp">White</button> <button class="choice" aria-pressed="false" data-img="https://brander-kr.vercel.app/img/teamwear/shorts-black-front.webp">Black</button><br><button data-add="Shorts">Add to quote +</button></article><article><img loading="lazy" alt="Hoodie" src="https://brander-kr.vercel.app/img/teamwear/hoodie-gray-front.webp"><h3>Hoodie</h3><button class="choice" aria-pressed="true" data-img="https://brander-kr.vercel.app/img/teamwear/hoodie-gray-front.webp">Gray</button> <button class="choice" aria-pressed="false" data-img="https://brander-kr.vercel.app/img/teamwear/hoodie-white-front.webp">White</button> <button class="choice" aria-pressed="false" data-img="https://brander-kr.vercel.app/img/teamwear/hoodie-black-front.webp">Black</button><br><button data-add="Hoodie">Add to quote +</button></article><article><img loading="lazy" alt="Zip hoodie" src="https://brander-kr.vercel.app/img/teamwear/ziphoodie-gray-front.webp"><h3>Zip hoodie</h3><button class="choice" aria-pressed="true" data-img="https://brander-kr.vercel.app/img/teamwear/ziphoodie-gray-front.webp">Gray</button> <button class="choice" aria-pressed="false" data-img="https://brander-kr.vercel.app/img/teamwear/ziphoodie-white-front.webp">White</button> <button class="choice" aria-pressed="false" data-img="https://brander-kr.vercel.app/img/teamwear/ziphoodie-black-front.webp">Black</button><br><button data-add="Zip hoodie">Add to quote +</button></article></div><div class="panel"><h3>Quote basket</h3><div id="basket">Select a style above.</div><button id="sendTeam" disabled>Request teamwear pricing ↗</button></div></section>
+<section id="ai" class="dark"><small>AI design platform</small><h2>See your idea before sampling.</h2><p>Create an apparel concept with BRAND-ER and share it with our production team for a quote.</p><a class="cta" href="https://brand-er.store">Start designing ↗</a></section>
+<section id="guide"><small>Guide</small><h2>Production FAQ</h2><details><summary>What is the minimum order?</summary><p>Select styles start at 20 pieces in Korea. Minimums vary by material and design.</p></details><details><summary>Can you work within my budget?</summary><p>Share a total or per-piece target and we’ll suggest realistic quantities and finishes.</p></details><details><summary>Do I need a design file?</summary><p>A sketch or link to a reference is enough to start.</p></details><details><summary>Which service fits my project?</summary><p>Choose custom cut and sew for resale or teamwear to decorate existing garments for your group.</p></details><details><summary>Can I choose the fabric?</summary><p>Compare swatches from Korea, China and Japan by feel, weight and price.</p></details><details><summary>What does sampling cost?</summary><p>We quote sample fees after reviewing your garment. Allow about 2–3 weeks for sampling.</p></details><details><summary>What if I prepay in full?</summary><p>We can discuss fabric selection and sample support under your production agreement.</p></details><details><summary>Where are orders made?</summary><p>Korea supports smaller runs. Production in China generally starts at 100 pieces.</p></details><details><summary>Can I reorder an existing design?</summary><p>Yes. Share your own sample or tech pack so we can review construction and fit.</p></details><details><summary>Can you supply labels and packaging?</summary><p>We can arrange main labels, care labels, hang tags and individual packing.</p></details></section><section id="quote"><div><small>Pricing consultation / USD</small><h2>What are you<br><em>making?</em></h2>
 <p>Tell us what you have in mind. We’ll follow up by email with production options. If you’re unsure about pricing, leave the target cost blank.</p>
 <p>Minimums vary by style. Sample fees, shipping and import costs can affect your total.</p></div>
 <form method="post" action="/api/inquiries">
@@ -81,12 +114,61 @@ src="https://www.facebook.com/tr?id=1216696009252721&ev=PageView&noscript=1"
 <footer>© BRAND-ER &nbsp; / &nbsp; Hanam, South Korea <a href="https://brand-er.store">brand-er.store ↗</a></footer>
 <script>
 const $=s=>document.querySelector(s), form=$('form'), start=Date.now();
-let orange=false, key=crypto.randomUUID();
-$('#switch').onclick=()=>{
- orange=!orange;
- $('#look').src='/img/zip-hoodie-'+(orange?'orange':'black')+'.webp';
- $('#look').alt=orange?'Orange zip hoodie, back print':'Black striped zip hoodie';
- $('#caption').textContent=orange?'02 / 02 · Orange zip hoodie':'01 / 02 · Black zip hoodie';
+let key=crypto.randomUUID();
+const all=s=>[...document.querySelectorAll(s)], slides=all('[data-slide]'), controls=all('#hero button');
+let current=0,auto=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+function show(i){
+ current=(i+4)%4;
+ slides.forEach((slide,n)=>{slide.hidden=n!==current;controls[n+1].setAttribute('aria-pressed',n===current)});
+ $('#hero').style.backgroundImage='linear-gradient(90deg,#000d,#0004),url('+slides[current].dataset.slide+')';
+ $('#pause').textContent=auto?'Pause':'Play';
+}
+controls.forEach((b,i)=>b.onclick=()=>{auto=i===6?!auto:false;show(i===6?current:i===0?current-1:i===5?current+1:i-1)});
+show(0);
+setInterval(()=>{if(auto&&!document.hidden&&!$('#hero').contains(document.activeElement))show(current+1)},6500);
+all('[data-service]').forEach(b=>b.onclick=()=>form.elements.productionType.value=b.dataset.service);
+all('.choice').forEach(b=>b.onclick=()=>{
+ b.parentNode.querySelectorAll('.choice').forEach(c=>c.setAttribute('aria-pressed',c===b));
+ if(b.dataset.info)$('#stage').textContent=b.dataset.info;
+ else b.parentNode.querySelector('img').src=b.dataset.img;
+});
+$('[data-info]').click();
+const total=$('#total'),pieces=$('#pieces'),fields=form.elements;
+function calculate(){
+ const price=(total.valueAsNumber/pieces.valueAsNumber).toFixed(2);
+ const valid=total.checkValidity()&&pieces.checkValidity()&&price>=.01&&price<=100000;
+ $('#unit').textContent=valid?'$'+price+' per piece':'Check your budget and quantity';
+ $('#apply').disabled=!valid;
+ return price;
+}
+total.oninput=pieces.oninput=calculate;calculate();
+$('#apply').onclick=()=>{fields.price.value=calculate();fields.qty.value=pieces.value;location.hash='quote'};
+const cart=new Map();
+function render(){
+ const box=$('#basket');box.textContent=cart.size?'':'Select a style above.';
+ $('#sendTeam').disabled=!cart.size;
+ cart.forEach((qty,name)=>{
+ const row=document.createElement('div'),input=document.createElement('input'),remove=document.createElement('button');
+ input.type='number';input.min=1;input.max=10000000;input.required=true;input.value=qty;input.setAttribute('aria-label',name+' quantity');
+ input.oninput=()=>cart.set(name,input.valueAsNumber);
+ remove.textContent='Remove';remove.onclick=()=>{cart.delete(name);render()};
+ row.append(name,input,remove);box.append(row);
+ });
+}
+all('[data-add]').forEach(b=>b.onclick=()=>{
+ const name=b.dataset.add+' / '+b.parentNode.querySelector('[aria-pressed=true]').textContent;
+ cart.set(name,(cart.get(name)||0)+1);render();$('#basket').scrollIntoView({block:'center'});
+});
+let previous='';
+$('#sendTeam').onclick=()=>{
+ if(all('#basket input').some(i=>!i.reportValidity()))return;
+ const count=[...cart.values()].reduce((a,b)=>a+b,0);
+ if(count>10000000){alert('Please request up to 10 million pieces at a time.');return}
+ const summary=Array.from(cart,([name,q])=>name+' × '+q).join(', ');
+ const notes=(previous?fields.notes.value.replace(previous,''):fields.notes.value).trim();
+ if(notes.length+summary.length+1>2000){alert('Please shorten your project details first.');return}
+ fields.notes.value=(notes+'\n'+summary).trim();previous=summary;
+ fields.productionType.value='teamwear';fields.item.value='Teamwear';fields.qty.value=count;location.hash='quote';
 };
 form.onsubmit=async e=>{
  e.preventDefault();

@@ -15,8 +15,8 @@ export const metadata: Metadata = {
   title, description,
   keywords: ["의류 생산", "의류 납품", "의류 제작", "소량 의류 제작", "의류 OEM", "의류 ODM", "의류 생산 업체", "예산 맞춤 의류 제작", "패턴 샘플 제작", "자체제작", "쇼핑몰 자체제작", "의류 브랜드 창업", "의류 샘플 제작", "단체복 제작", "유니폼 제작", "브랜더", "BRAND-ER"],
   alternates: { canonical: "/" },
-  openGraph: { type: "website", locale: "ko_KR", siteName: "브랜더 BRAND-ER", title: "브랜드는 당신이, 생산은 브랜더가 | BRAND-ER", description, url: "/", images: [{ url: "/og.jpg", width: 1200, height: 630, alt: "브랜더 BRAND-ER 의류 생산·납품" }] },
-  twitter: { card: "summary_large_image", title: "브랜드는 당신이, 생산은 브랜더가 | BRAND-ER", description, images: ["/og.jpg"] },
+  openGraph: { type: "website", locale: "ko_KR", siteName: "브랜더 BRAND-ER", title: "브랜드는 당신이, 생산은 브랜더가 | BRAND-ER", description, url: "/", images: [{ url: "/og-brander-20261219.jpg", width: 1200, height: 630, alt: "브랜더 BRAND-ER 의류 생산·납품" }] },
+  twitter: { card: "summary_large_image", title: "브랜드는 당신이, 생산은 브랜더가 | BRAND-ER", description, images: ["/og-brander-20261219.jpg"] },
   icons: { icon: "/img/logo.png" },
   formatDetection: { telephone: false },
   ...(siteConfig.naverSiteVerification ? { other: { "naver-site-verification": siteConfig.naverSiteVerification } } : {})

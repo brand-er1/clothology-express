@@ -107,3 +107,24 @@
     main .btn:hover { translate: 0 -2px; }
   }
 }
+
+/* Keep flat-lays on the same white surface across swatches. */
+#teamwear li.flex-col > div.aspect-square { background: #fff; isolation: isolate; }
+#teamwear li.flex-col > div.aspect-square > img {
+  object-fit: contain;
+  transform: scale(var(--garment-fit, 1.04));
+  filter: brightness(1.005);
+}
+#teamwear li.flex-col > div.aspect-square > img[src*="-black-front"] {
+  filter: grayscale(1) brightness(1.14);
+}
+#teamwear .aspect-square > img[src*="polo-gray"] { --garment-fit: .94; }
+#teamwear .aspect-square > img[src*="polo-white-cut"] { --garment-fit: .82; }
+#teamwear .aspect-square > img[src*="shorts-gray"] { --garment-fit: .86; }
+#teamwear .aspect-square > img[src*="shorts-white"] { --garment-fit: .86; }
+#teamwear .aspect-square > img[src*="shorts-black"] { --garment-fit: 1.15; }
+#teamwear .aspect-square > img[src*="/hoodie-"],
+#teamwear .aspect-square > img[src*="%2Fhoodie-"] { --garment-fit: .96; }
+#teamwear .aspect-square > img[src*="hoodie-white-cut"] { --garment-fit: .82; }
+#teamwear .aspect-square > img[src*="ziphoodie-white"] { --garment-fit: 1.1; }
+#teamwear .aspect-square > img[src*="ziphoodie-black"] { --garment-fit: .98; }

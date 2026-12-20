@@ -21,7 +21,7 @@ const PRODUCTS: { name: (typeof CATALOG_ITEMS)[number]; spec: string; images: st
     "spec": "카라가 있는 단정한 폴로셔츠",
     "images": [
       "/img/teamwear/polo-gray-front.webp",
-      "/img/teamwear/polo-white.png",
+      "/img/teamwear/polo-white-cut.webp",
       "/img/teamwear/polo-black-front.webp"
     ]
   },
@@ -48,7 +48,7 @@ const PRODUCTS: { name: (typeof CATALOG_ITEMS)[number]; spec: string; images: st
     "spec": "기본 후드티",
     "images": [
       "/img/teamwear/hoodie-gray-front.webp",
-      "/img/teamwear/hoodie-white-front.webp",
+      "/img/teamwear/hoodie-white-cut.webp",
       "/img/teamwear/hoodie-black-front.webp"
     ]
   },

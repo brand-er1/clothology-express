@@ -193,16 +193,7 @@ export default function Page() {
                 </figure>
               ))}
             </div>
-            <div className="mt-4 grid gap-4 md:grid-cols-[1.4fr_1fr]">
-              <figure className="border border-line bg-white">
-                <div className="relative aspect-[4/3] bg-black"><Image src="/img/zip-hoodie-black.webp" alt="블랙 스트라이프 후드집업" fill sizes="(max-width:768px) 100vw, 58vw" className="object-contain p-[6%]" /></div>
-                <figcaption className="border-t border-line px-5 py-4"><b className="block">스트라이프 후드집업</b><span className="text-[14px] text-sub">원단 · 패턴 · 샘플 · 본생산</span></figcaption>
-              </figure>
-              <figure className="border border-line bg-white">
-                <div className="relative aspect-[4/3] bg-black md:aspect-auto md:h-[calc(100%-73px)]"><Image src="/img/zip-hoodie-orange.webp" alt="오렌지 스트라이프 후드집업 뒷면 프린트" fill sizes="(max-width:768px) 100vw, 42vw" className="object-cover" /></div>
-                <figcaption className="border-t border-line px-5 py-4"><b className="block">컬러 전개 · 백 프린트</b><span className="text-[14px] text-sub">같은 패턴으로 컬러와 프린트 변형</span></figcaption>
-              </figure>
-            </div>
+
           </div>
         </section>
 

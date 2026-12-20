@@ -2,51 +2,59 @@
 
 import { useEffect } from "react";
 
+const headings = ["about", "apparel", "budget", "process", "portfolio", "teamwear", "ai"]
+  .map(id => `#${id} h2`).join(", ");
+const items = "#apparel > .wrap > ul.mt-5 > li, #portfolio figure";
+
 export function MobileReveal() {
   useEffect(() => {
-    const section = document.getElementById("portfolio");
-    if (!section || !("IntersectionObserver" in window) || !Element.prototype.animate) return;
+    if (!("IntersectionObserver" in window) || !Element.prototype.animate) return;
 
     const mobile = window.matchMedia("(max-width: 767px) and (prefers-reduced-motion: no-preference)");
-    const cards = section.querySelectorAll<HTMLElement>("figure");
-    const originalOverflow = section.style.overflowX;
     const active = new Set<Animation>();
     const seen = new Set<Element>();
+    const nodes = document.querySelectorAll(`${headings}, ${items}, #process ol > li`);
 
-    // Keep the observed boxes in place until they clear the fixed bottom bar.
+    // Start at the viewport edge. Content remains readable without JavaScript.
     const observer = new IntersectionObserver(entries => {
-      for (const { target, isIntersecting } of entries) {
+      for (const { target, isIntersecting, boundingClientRect } of entries) {
         if (!isIntersecting || !mobile.matches || seen.has(target)) continue;
         seen.add(target);
         observer.unobserve(target);
-        (target as HTMLElement).style.removeProperty("opacity");
+        if (boundingClientRect.top < 0 || target.matches(":focus-within")) continue;
 
-        const from = target.matches(":nth-child(odd)") ? "-50vw" : "50vw";
+        const photo = target.matches("figure");
+        const heading = target.matches("h2");
+        const stagger = target.matches(items) && target.matches(":nth-child(even)");
         const animation = target.animate(
-          [{ transform: `translateX(${from})` }, { transform: "translateX(0)" }],
-          { duration: 220, easing: "cubic-bezier(.18,.65,.3,1)" }
+          [
+            { opacity: 0, transform: photo ? "translateY(14px) scale(.975)" :
+              heading ? "translateY(10px)" : "translateY(6px)" },
+            { opacity: 1, transform: "none" }
+          ],
+          {
+            duration: photo ? 380 : heading ? 320 : 260,
+            delay: stagger ? 55 : 0,
+            fill: "backwards",
+            easing: "cubic-bezier(.22,.75,.3,1)"
+          }
         );
         active.add(animation);
         animation.onfinish = animation.oncancel = () => { active.delete(animation); };
       }
-    }, { rootMargin: "0px 0px -96px 0px" });
+    });
 
     function stop() {
       observer.disconnect();
       active.forEach(animation => animation.cancel());
       active.clear();
-      cards.forEach(card => card.style.removeProperty("opacity"));
-      if (section) section.style.overflowX = originalOverflow;
     }
 
     function sync() {
       stop();
-      if (!mobile.matches || !section) return;
-      section.style.overflowX = CSS.supports("overflow-x", "clip") ? "clip" : "hidden";
-      cards.forEach(card => {
-        if (seen.has(card)) return;
-        card.style.opacity = "0";
-        observer.observe(card);
+      if (!mobile.matches) return;
+      nodes.forEach(node => {
+        if (!seen.has(node)) observer.observe(node);
       });
     }
 

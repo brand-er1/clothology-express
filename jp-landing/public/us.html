@@ -44,6 +44,55 @@ src="https://www.facebook.com/tr?id=1216696009252721&ev=PageView&noscript=1"
 /></noscript>
 <!-- End Meta Pixel Code -->
 <script type="application/ld+json">[{"@context":"https://schema.org","@type":"Organization","name":"BRAND-ER","description":"Apparel production and supply partner for fashion brands and businesses","url":"https://brander-us.vercel.app/","logo":"https://brander-us.vercel.app/img/logo.png","sameAs":["https://brand-er.store"],"address":{"@type":"PostalAddress","addressLocality":"Hanam-si","addressRegion":"Gyeonggi-do","addressCountry":"KR"}},{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What is the minimum order?","acceptedAnswer":{"@type":"Answer","text":"Select styles start at 20 pieces in Korea. Production in China generally starts at 100 pieces and in Japan at 200. Minimums vary by garment, fabric and factory."}},{"@type":"Question","name":"Can you work within a fixed budget?","acceptedAnswer":{"@type":"Answer","text":"That is our core service. Share your total budget and target quantity, and we’ll balance fabric, sewing labor, trims, finishing and production location to propose specs that fit."}},{"@type":"Question","name":"Do I need a finished design?","acceptedAnswer":{"@type":"Answer","text":"No. A sketch or reference image is enough to start, and you can also create a concept on the BRAND-ER AI design platform before development."}},{"@type":"Question","name":"What’s the difference between custom apparel and teamwear?","acceptedAnswer":{"@type":"Answer","text":"Custom apparel for resale is developed from fabric and pattern up through our production & supply service. Teamwear adds your logo or name to ready-made garments with screen printing, embroidery or DTF transfers, and is for non-resale use."}},{"@type":"Question","name":"Can I choose the fabric?","acceptedAnswer":{"@type":"Answer","text":"Yes. We propose fabrics and trims from Korea, China and Japan so you can compare hand-feel, weight and price."}},{"@type":"Question","name":"What do samples cost and how long do they take?","acceptedAnswer":{"@type":"Answer","text":"Sample fees depend on the garment, fabric and level of detail. We quote cost and timing after reviewing your design and only proceed once you approve. Sampling usually takes about 2–3 weeks."}},{"@type":"Question","name":"Is there support if I prepay production in full?","acceptedAnswer":{"@type":"Answer","text":"Projects with 100% production prepayment may receive tailored support for sample development and production prep, depending on the agreement. We’ll explain the details during your consultation."}},{"@type":"Question","name":"How is production in Korea different from overseas?","acceptedAnswer":{"@type":"Answer","text":"Korea supports small runs from 20 pieces with fast communication and revisions. China starts at 100 pieces and offers better unit pricing at higher volumes."}},{"@type":"Question","name":"Can I reorder an existing product or move production to you?","acceptedAnswer":{"@type":"Answer","text":"Yes. We can reproduce your own existing sample or tech pack at the same quality and set up seasonal or annual supply agreements. We do not copy other brands’ designs."}},{"@type":"Question","name":"Can you produce labels and packaging?","acceptedAnswer":{"@type":"Answer","text":"Yes. Main labels, care labels, hang tags and individual packaging can be made to match your brand, then inspected and delivered with your order."}}]}]</script>
+<style>
+/* BRAND-ER landing motion. Content is visible before enhancement. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes br-drift {
+    from { transform: scale(1.065); }
+    to { transform: scale(1); }
+  }
+  @keyframes br-rise {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes br-card {
+    from { opacity: .15; transform: translateY(18px) scale(.965); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes br-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  [aria-roledescription="slide"][data-br-current] > img {
+    animation: br-drift 2.6s cubic-bezier(.2,.55,.4,1) both;
+  }
+  [aria-roledescription="slide"][data-br-current] > div:last-child > :nth-child(2) {
+    animation: br-rise .48s cubic-bezier(.22,.75,.3,1) backwards;
+  }
+  [aria-roledescription="slide"][data-br-current] > div:last-child > :nth-child(3) {
+    animation: br-rise .42s .07s ease-out backwards;
+  }
+  [aria-roledescription="carousel"]:has(button:is([aria-label="자동 재생 시작"],[aria-label="Start autoplay"])) [data-br-current] > img {
+    animation-play-state: paused;
+  }
+  [data-br-enter] { animation: br-rise .46s cubic-bezier(.2,.75,.25,1) var(--br-wait,0ms) backwards; }
+  [data-br-enter]:is(figure,li) { animation-name: br-card; }
+  #about [data-br-enter] { transform-origin: left; animation-name: br-fill; animation-duration: .75s; }
+  :is(#portfolio figure,#apparel ul.mt-5 > li,#teamwear li.flex-col) {
+    transition: translate .28s ease, box-shadow .28s ease;
+  }
+  :is(#portfolio figure,#apparel ul.mt-5 > li,#teamwear li.flex-col) img {
+    transition: scale .55s cubic-bezier(.2,.7,.3,1);
+  }
+  main .btn { transition: background-color .2s, color .2s, translate .2s, scale .15s; }
+  main .btn:active { scale: .97; }
+  @media (hover: hover) and (pointer: fine) {
+    :is(#portfolio figure,#apparel ul.mt-5 > li,#teamwear li.flex-col):hover {
+      translate: 0 -4px;
+      box-shadow: 0 12px 28px rgb(61 23 31 / .11);
+    }
+    :is(#portfolio figure,#apparel ul.mt-5 > li,#teamwear li.flex-col):hover img { scale: 1.045; }
+    main .btn:hover { translate: 0 -2px; }
+  }
+}
+</style>
 </head><body class="font-sans">
 <!-- 이 파일은 한국 랜딩(kr-landing)과 같은 디자인입니다. 클래스를 바꾸면 jp-landing 에서 npm run build:us-css 로 public/us.css 를 다시 만드세요. -->
 <header class="sticky top-0 z-30 border-b border-line bg-paper/95 backdrop-blur">
@@ -420,6 +469,42 @@ form.onsubmit=async e=>{e.preventDefault();if(btn.disabled)return;
   try{if(window.fbq)fbq('track','CompleteRegistration',{content_name:'US pricing consultation',status:true},{eventID:key+'-cr'})}catch{}
   key=newKey();
  }catch{btn.disabled=false;btn.textContent='Request a quote';say('We couldn’t confirm receipt. Your answers are still here — please try again in a moment.',true)}};
+})();
+</script>
+<script>
+(function(){
+    if (!("IntersectionObserver" in window)) return;
+    const track = document.querySelector('[aria-roledescription="slide"]')?.parentElement;
+    const hero = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        entry.target.toggleAttribute("data-br-current", entry.intersectionRatio >= .6);
+      }
+    }, { root: track || null, threshold: .6 });
+    track?.querySelectorAll('[aria-roledescription="slide"]').forEach(slide => hero.observe(slide));
+
+    const selectors = [
+      "main > section[aria-label] > ul.wrap > li > b",
+      "#about li > span > span", "#apparel ul.mt-5 > li",
+      "#budget .wrap > ul > li", "#process ol > li", "#portfolio figure",
+      "#teamwear li.flex-col",
+      ":is(#about,#apparel,#budget,#process,#portfolio,#teamwear,#ai) h2"
+    ];
+    const targets = document.querySelectorAll(selectors.join(", "));
+    const reveal = new IntersectionObserver(entries => {
+      // Only stagger neighbours entering together, never queue a long list.
+      const rows = new Map();
+      for (const {target, isIntersecting, boundingClientRect: rect} of entries) {
+        if (!isIntersecting || !(target instanceof HTMLElement)) continue;
+        reveal.unobserve(target);
+        if (rect.top < 0 || target.matches(":focus-within")) continue;
+        const row = Math.round(rect.top);
+        const order = rows.get(row) || 0;
+        rows.set(row, order + 1);
+        target.style.setProperty("--br-wait", Math.min(order, 3) * 55 + "ms");
+        target.setAttribute("data-br-enter", "");
+      }
+    });
+    targets.forEach(node => reveal.observe(node));
 })();
 </script>
 </body></html>

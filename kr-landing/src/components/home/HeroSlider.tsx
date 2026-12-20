@@ -34,7 +34,7 @@ export function HeroSlider() {
         const index = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
         go(index + 1);
         schedule();
-      }, 4000);
+      }, 2000);
     };
     const hold = () => { touching = true; schedule(); };
     const release = () => { touching = false; schedule(); };

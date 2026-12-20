@@ -53,15 +53,13 @@
     from { transform: scale(1.065); }
     to { transform: scale(1); }
   }
-  @keyframes br-pop {
-    0% { opacity: 0; transform: translateY(42px) scale(.94); }
-    65% { opacity: 1; transform: translateY(-3px) scale(1.006); }
-    100% { opacity: 1; transform: none; }
+  @keyframes br-form-glide {
+    from { opacity: 0; transform: translateY(64px); }
+    to { opacity: 1; transform: translateY(0); }
   }
   #contact form[data-br-waiting]:not(:focus-within) { opacity: 0; pointer-events: none; }
   #contact form[data-br-pop]:not(:focus-within) {
-    transform-origin: center top;
-    animation: br-pop .18s ease-out backwards;
+    animation: br-form-glide 1.1s cubic-bezier(.25,.46,.35,1) .15s backwards;
   }
   @keyframes br-rise {
     from { opacity: 0; transform: translateY(15px); }

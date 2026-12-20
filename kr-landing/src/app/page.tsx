@@ -1,3 +1,4 @@
+import { MobileReveal } from "@/components/home/MobileReveal";
 import Image from "next/image";
 import Link from "next/link";
 import { CtaLink, KakaoButton, TelLink } from "@/components/Cta";
@@ -59,6 +60,7 @@ export default function Page() {
       </header>
 
       <main>
+        <MobileReveal />
         <HeroSlider />
 
         {/* 성과 */}

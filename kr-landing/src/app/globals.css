@@ -46,3 +46,51 @@
 #portfolio figure div[class*="bg-black"] { background-color: #000; }
 #portfolio figure div[class*="bg-black"] img { padding: 6%; }
 #portfolio figure div[class*="md:h-"] { height: auto; aspect-ratio: 4 / 3; }
+
+/* BRAND-ER landing motion. Content is visible before enhancement. */
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes br-drift {
+    from { transform: scale(1.065); }
+    to { transform: scale(1); }
+  }
+  @keyframes br-rise {
+    from { opacity: 0; transform: translateY(15px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes br-card {
+    from { opacity: .15; transform: translateY(18px) scale(.965); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes br-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  [aria-roledescription="slide"][data-br-current] > img {
+    animation: br-drift 2.6s cubic-bezier(.2,.55,.4,1) both;
+  }
+  [aria-roledescription="slide"][data-br-current] > div:last-child > :nth-child(2) {
+    animation: br-rise .48s cubic-bezier(.22,.75,.3,1) backwards;
+  }
+  [aria-roledescription="slide"][data-br-current] > div:last-child > :nth-child(3) {
+    animation: br-rise .42s .07s ease-out backwards;
+  }
+  [aria-roledescription="carousel"]:has(button:is([aria-label="자동 재생 시작"],[aria-label="Start autoplay"])) [data-br-current] > img {
+    animation-play-state: paused;
+  }
+  [data-br-enter] { animation: br-rise .46s cubic-bezier(.2,.75,.25,1) var(--br-wait,0ms) backwards; }
+  [data-br-enter]:is(figure,li) { animation-name: br-card; }
+  #about [data-br-enter] { transform-origin: left; animation-name: br-fill; animation-duration: .75s; }
+  :is(#portfolio figure,#apparel ul.mt-5 > li,#teamwear li.flex-col) {
+    transition: translate .28s ease, box-shadow .28s ease;
+  }
+  :is(#portfolio figure,#apparel ul.mt-5 > li,#teamwear li.flex-col) img {
+    transition: scale .55s cubic-bezier(.2,.7,.3,1);
+  }
+  main .btn { transition: background-color .2s, color .2s, translate .2s, scale .15s; }
+  main .btn:active { scale: .97; }
+  @media (hover: hover) and (pointer: fine) {
+    :is(#portfolio figure,#apparel ul.mt-5 > li,#teamwear li.flex-col):hover {
+      translate: 0 -4px;
+      box-shadow: 0 12px 28px rgb(61 23 31 / .11);
+    }
+    :is(#portfolio figure,#apparel ul.mt-5 > li,#teamwear li.flex-col):hover img { scale: 1.045; }
+    main .btn:hover { translate: 0 -2px; }
+  }
+}

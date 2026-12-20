@@ -273,6 +273,13 @@ src="https://www.facebook.com/tr?id=1216696009252721&ev=PageView&noscript=1"
 <div><label for="f-price" class="mb-3 block text-[15px] font-bold">Target price per piece (USD)<span class="ml-2 border border-[#cfc7bc] px-1.5 py-0.5 text-[10px] tracking-wider text-sub">Optional</span></label><input id="f-price" name="price" type="number" min="0.01" step="0.01" max="100000" class="field" placeholder="e.g. 18.50"></div>
 </div>
 <fieldset><legend class="mb-3 block text-[15px] font-bold">When do you need it?<span class="ml-2 border border-[#cfc7bc] px-1.5 py-0.5 text-[10px] tracking-wider text-sub">Optional</span></legend><div class="grid grid-cols-2 sm:grid-cols-4 gap-2"><label class="chip"><input type="radio" name="date" value="Within 1 month"><span>Within 1 month</span></label><label class="chip"><input type="radio" name="date" value="1–3 months"><span>1–3 months</span></label><label class="chip"><input type="radio" name="date" value="3+ months"><span>3+ months</span></label><label class="chip"><input type="radio" name="date" value="Flexible"><span>Flexible</span></label></div></fieldset>
+<div><label for="f-payment" class="mb-3 block text-[15px] font-bold">Preferred payment method <span class="text-sub">(optional)</span></label>
+<select id="f-payment" name="paymentPreference" class="field" aria-describedby="payment-help">
+<option value="">Decide after the quote</option>
+<option value="PayPal invoice">PayPal invoice</option>
+<option value="International wire transfer">International wire transfer</option>
+</select>
+<p id="payment-help" class="mt-3 text-[14px] text-sub">No payment is due now. We’ll confirm your preferred method and send payment instructions after you approve the quote.</p></div>
 <div><label for="f-notes" class="mb-3 block text-[15px] font-bold">Project details<span class="ml-2 border border-[#cfc7bc] px-1.5 py-0.5 text-[10px] tracking-wider text-sub">Optional</span></label><textarea id="f-notes" name="notes" rows="5" maxlength="2000" class="field leading-relaxed" placeholder="Fabric, fit, colors, sizes, print or embroidery, delivery state, or a link to your design"></textarea></div>
 </div>
 <div class="mt-8 border-t border-line pt-6">
@@ -379,7 +386,7 @@ form.onsubmit=async e=>{e.preventDefault();if(btn.disabled)return;
  if(v.contactVia==='Instagram'&&!v.instagram.trim()){F.instagram.focus();say('Please enter your Instagram handle.',true);return}
  for(const el of [F.name,F.email,F.item,F.qty,F.price,F.privacy]){if(!el.checkValidity()||((el===F.name||el===F.item)&&!el.value.trim())){el.focus();el.reportValidity();say(el===F.privacy?'Please agree to the privacy notice.':'Please check the highlighted field.',true);return}}
  const qty=v.qty||v.qtyRange||'TBD';
- const message=['[US] Pricing consultation','Item: '+v.item.trim(),'Quantity: '+qty,'Budget: '+(v.price?'USD '+v.price+' per piece':'Open to suggestions'),'Delivery: '+(v.date||'Flexible'),'Preferred contact: '+(v.contactVia||'Email'),v.whatsapp.trim()?'WhatsApp: '+v.whatsapp.trim():'',v.wechat.trim()?'WeChat ID: '+v.wechat.trim():'',v.instagram.trim()?'Instagram: @'+v.instagram.trim().replace(/^@/,''):'',(v.notes||'').trim()].filter(Boolean).join('\n');
+ const message=['[US] Pricing consultation','Item: '+v.item.trim(),'Quantity: '+qty,'Budget: '+(v.price?'USD '+v.price+' per piece':'Open to suggestions'),'Delivery: '+(v.date||'Flexible'),v.paymentPreference?'Preferred payment: '+v.paymentPreference:'','Preferred contact: '+(v.contactVia||'Email'),v.whatsapp.trim()?'WhatsApp: '+v.whatsapp.trim():'',v.wechat.trim()?'WeChat ID: '+v.wechat.trim():'',v.instagram.trim()?'Instagram: @'+v.instagram.trim().replace(/^@/,''):'',(v.notes||'').trim()].filter(Boolean).join('\n');
  const body=new FormData();
  body.set('payload',JSON.stringify({submissionKey:key,name:v.name,email:v.email,company:v.company,productionType:v.productionType,instagram:v.instagram.trim()||undefined,message,website:v.website,privacyConsent:true,trackingConsent:false,attribution:{landing_url:location.origin+'/us.html'},elapsedMs:Date.now()-start}));
  btn.disabled=true;btn.textContent='Sending…';

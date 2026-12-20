@@ -107,7 +107,8 @@ src="https://www.facebook.com/tr?id=1216696009252721&ev=PageView&noscript=1"
 <div class="absolute bottom-6 left-5 flex items-center gap-2 md:left-[max(32px,calc((100vw-1200px)/2+32px))]">
 <button type="button" id="hero-prev" aria-label="Previous slide" class="h-11 w-11 border border-white/50 bg-black/25 text-lg text-white">‹</button>
 <button type="button" id="hero-next" aria-label="Next slide" class="h-11 w-11 border border-white/50 bg-black/25 text-lg text-white">›</button>
-<div class="ml-2 flex"><button type="button" data-dot="0" aria-label="Slide 1" aria-current="true" class="group relative h-11 w-8"><span class="absolute inset-x-1 top-1/2 h-[3px] bg-white/40 group-aria-[current=true]:bg-white"></span></button><button type="button" data-dot="1" aria-label="Slide 2" aria-current="false" class="group relative h-11 w-8"><span class="absolute inset-x-1 top-1/2 h-[3px] bg-white/40 group-aria-[current=true]:bg-white"></span></button><button type="button" data-dot="2" aria-label="Slide 3" aria-current="false" class="group relative h-11 w-8"><span class="absolute inset-x-1 top-1/2 h-[3px] bg-white/40 group-aria-[current=true]:bg-white"></span></button><button type="button" data-dot="3" aria-label="Slide 4" aria-current="false" class="group relative h-11 w-8"><span class="absolute inset-x-1 top-1/2 h-[3px] bg-white/40 group-aria-[current=true]:bg-white"></span></button></div>
+<button type="button" id="hero-toggle" aria-label="Pause autoplay" class="h-11 w-11 border border-white/50 bg-black/25 text-white">Ⅱ</button>
+<div class="flex"><button type="button" data-dot="0" aria-label="Slide 1" aria-current="true" class="group relative h-11 w-8"><span class="absolute inset-x-1 top-1/2 h-[3px] bg-white/40 group-aria-[current=true]:bg-white"></span></button><button type="button" data-dot="1" aria-label="Slide 2" aria-current="false" class="group relative h-11 w-8"><span class="absolute inset-x-1 top-1/2 h-[3px] bg-white/40 group-aria-[current=true]:bg-white"></span></button><button type="button" data-dot="2" aria-label="Slide 3" aria-current="false" class="group relative h-11 w-8"><span class="absolute inset-x-1 top-1/2 h-[3px] bg-white/40 group-aria-[current=true]:bg-white"></span></button><button type="button" data-dot="3" aria-label="Slide 4" aria-current="false" class="group relative h-11 w-8"><span class="absolute inset-x-1 top-1/2 h-[3px] bg-white/40 group-aria-[current=true]:bg-white"></span></button></div>
 </div>
 </section>
 
@@ -312,15 +313,38 @@ let key=newKey();
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // Hero slider (scroll-snap, same as the Korean page)
-const track=$('#hero-track'),dots=all('[data-dot]'),N=dots.length;let cur=0,auto=!reduce;
-const go=i=>{const n=(i+N)%N;track.scrollTo({left:track.clientWidth*n,behavior:reduce?'auto':'smooth'})};
-track.addEventListener('scroll',()=>{cur=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));dots.forEach((d,j)=>d.setAttribute('aria-current',j===cur))},{passive:true});
-const stop=fn=>()=>{auto=false;fn()};
-$('#hero-prev').onclick=stop(()=>go(cur-1));$('#hero-next').onclick=stop(()=>go(cur+1));
-dots.forEach((d,j)=>d.onclick=stop(()=>go(j)));
-track.addEventListener('pointerdown',()=>auto=false);
-track.addEventListener('keydown',e=>{if(e.key==='ArrowRight')stop(()=>go(cur+1))();if(e.key==='ArrowLeft')stop(()=>go(cur-1))()});
-setInterval(()=>{if(auto&&!document.hidden)go(cur+1)},6500);
+const track=$('#hero-track'),dots=all('[data-dot]'),N=dots.length;
+const heroMotion=matchMedia('(prefers-reduced-motion: reduce)'),toggleHero=$('#hero-toggle');
+let cur=0,heroPaused=false,heroTouch=false,heroTimer;
+const go=i=>{const n=(i+N)%N;track.scrollTo({left:track.clientWidth*n,behavior:heroMotion.matches?'auto':'smooth'})};
+function scheduleHero(){
+  clearTimeout(heroTimer);
+  if(heroPaused||heroTouch||document.hidden||heroMotion.matches)return;
+  heroTimer=setTimeout(()=>{go(cur+1);scheduleHero()},2000);
+}
+track.addEventListener('scroll',()=>{
+  cur=Math.round(track.scrollLeft/Math.max(1,track.clientWidth));
+  dots.forEach((d,j)=>d.setAttribute('aria-current',j===cur));
+  scheduleHero();
+},{passive:true});
+$('#hero-prev').onclick=()=>go(cur-1);
+$('#hero-next').onclick=()=>go(cur+1);
+dots.forEach((d,j)=>d.onclick=()=>go(j));
+track.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+function releaseHero(){heroTouch=false;scheduleHero()}
+track.addEventListener('touchstart',()=>{heroTouch=true;scheduleHero()},{passive:true});
+track.addEventListener('touchend',releaseHero);
+track.addEventListener('touchcancel',releaseHero);
+document.addEventListener('visibilitychange',releaseHero);
+function syncHero(){
+  toggleHero.hidden=heroMotion.matches;
+  toggleHero.textContent=heroPaused?'▶':'Ⅱ';
+  toggleHero.setAttribute('aria-label',heroPaused?'Start autoplay':'Pause autoplay');
+  scheduleHero();
+}
+toggleHero.onclick=()=>{heroPaused=!heroPaused;syncHero()};
+heroMotion.addEventListener('change',syncHero);
+syncHero();
 
 // CTA → preselect service in the form
 const setService=v=>{const r=form.querySelector('input[name=productionType][value="'+v+'"]');if(r)r.checked=true};

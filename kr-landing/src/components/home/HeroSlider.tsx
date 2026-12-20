@@ -13,7 +13,7 @@ const SLIDES = [
 export function HeroSlider() {
   const ref = useRef<HTMLDivElement>(null);
   const [cur, setCur] = useState(0);
-  const [auto, setAuto] = useState(true);
+  const [paused, setPaused] = useState(false);
   const go = (i: number) => { const el = ref.current; if (!el) return; const n = (i + SLIDES.length) % SLIDES.length; el.scrollTo({ left: el.clientWidth * n, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); };
   useEffect(() => {
     const el = ref.current; if (!el) return;
@@ -22,16 +22,44 @@ export function HeroSlider() {
     return () => el.removeEventListener("scroll", on);
   }, []);
   useEffect(() => {
-    if (!auto || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => go(cur + 1), 6500);
-    return () => clearInterval(t);
-  }, [auto, cur]);
-  const stop = (fn: () => void) => () => { setAuto(false); fn(); };
+    const el = ref.current;
+    if (!el || paused) return;
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: number | undefined;
+    let touching = false;
+    const schedule = () => {
+      window.clearTimeout(timer);
+      if (touching || document.hidden || motion.matches) return;
+      timer = window.setTimeout(() => {
+        const index = Math.round(el.scrollLeft / Math.max(1, el.clientWidth));
+        go(index + 1);
+        schedule();
+      }, 4000);
+    };
+    const hold = () => { touching = true; schedule(); };
+    const release = () => { touching = false; schedule(); };
+    el.addEventListener("touchstart", hold, { passive: true });
+    el.addEventListener("touchend", release);
+    el.addEventListener("touchcancel", release);
+    el.addEventListener("scroll", schedule, { passive: true });
+    document.addEventListener("visibilitychange", release);
+    motion.addEventListener("change", schedule);
+    schedule();
+    return () => {
+      window.clearTimeout(timer);
+      el.removeEventListener("touchstart", hold);
+      el.removeEventListener("touchend", release);
+      el.removeEventListener("touchcancel", release);
+      el.removeEventListener("scroll", schedule);
+      document.removeEventListener("visibilitychange", release);
+      motion.removeEventListener("change", schedule);
+    };
+  }, [paused]);
 
   return (
     <section className="relative" aria-roledescription="carousel" aria-label="브랜더 주요 서비스">
-      <div ref={ref} tabIndex={0} onPointerDown={() => setAuto(false)}
-        onKeyDown={(e) => { if (e.key === "ArrowRight") stop(() => go(cur + 1))(); if (e.key === "ArrowLeft") stop(() => go(cur - 1))(); }}
+      <div ref={ref} tabIndex={0}
+        onKeyDown={(e) => { if (e.key === "ArrowRight") go(cur + 1); if (e.key === "ArrowLeft") go(cur - 1); }}
         className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
         {SLIDES.map((s, i) => (
           <div key={s.no} className={`relative grid w-full min-w-0 shrink-0 snap-start overflow-hidden min-h-[560px] md:min-h-[640px] ${s.bg}`} aria-roledescription="slide" aria-label={`${i + 1} / ${SLIDES.length}`}>
@@ -54,11 +82,12 @@ export function HeroSlider() {
         ))}
       </div>
       <div className="absolute bottom-6 left-5 flex items-center gap-2 md:left-[max(32px,calc((100vw-1200px)/2+32px))]">
-        <button type="button" aria-label="이전 슬라이드" onClick={stop(() => go(cur - 1))} className="h-11 w-11 border border-white/50 bg-black/25 text-lg text-white">‹</button>
-        <button type="button" aria-label="다음 슬라이드" onClick={stop(() => go(cur + 1))} className="h-11 w-11 border border-white/50 bg-black/25 text-lg text-white">›</button>
-        <div className="ml-2 flex">
+        <button type="button" aria-label="이전 슬라이드" onClick={() => go(cur - 1)} className="h-11 w-11 border border-white/50 bg-black/25 text-lg text-white">‹</button>
+        <button type="button" aria-label="다음 슬라이드" onClick={() => go(cur + 1)} className="h-11 w-11 border border-white/50 bg-black/25 text-lg text-white">›</button>
+        <button type="button" aria-label={paused ? "자동 재생 시작" : "자동 재생 일시정지"} onClick={() => setPaused(value => !value)} className="h-11 w-11 border border-white/50 bg-black/25 text-sm text-white motion-reduce:hidden">{paused ? "▶" : "Ⅱ"}</button>
+        <div className="flex">
           {SLIDES.map((s, i) => (
-            <button key={s.no} type="button" aria-label={`${i + 1}번 슬라이드`} aria-current={cur === i} onClick={stop(() => go(i))} className="relative h-11 w-8">
+            <button key={s.no} type="button" aria-label={`${i + 1}번 슬라이드`} aria-current={cur === i} onClick={() => go(i)} className="relative h-11 w-8">
               <span className={`absolute inset-x-1 top-1/2 h-[3px] ${cur === i ? "bg-white" : "bg-white/40"}`} />
             </button>
           ))}

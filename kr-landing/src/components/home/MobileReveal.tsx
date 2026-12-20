@@ -30,7 +30,7 @@ export function MobileReveal() {
             { transform: `translateX(${from}px)`, opacity: 0.15 },
             { transform: "translateX(0)", opacity: 1 },
           ],
-          { duration: 480, easing: "cubic-bezier(.2,.75,.25,1)" }
+          { duration: 220, easing: "cubic-bezier(.15,.8,.25,1)" }
         );
         active.add(animation);
         animation.onfinish = animation.oncancel = () => { active.delete(animation); };

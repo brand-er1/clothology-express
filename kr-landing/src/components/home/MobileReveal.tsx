@@ -19,7 +19,7 @@ export function MobileReveal() {
       "#budget .wrap > ul > li", "#process ol > li", "#portfolio figure",
       "#teamwear li.flex-col",
       "#guide > .wrap > div:first-child", "#guide details",
-      "#contact > .wrap > div:first-child", "#contact form",
+      "#contact > .wrap > div:first-child",
       ":is(#about,#apparel,#budget,#process,#portfolio,#teamwear,#ai) h2"
     ];
     const targets = document.querySelectorAll<HTMLElement>(selectors.join(", "));
@@ -38,7 +38,26 @@ export function MobileReveal() {
       }
     });
     targets.forEach(node => reveal.observe(node));
+    // Wait until the form clears the sticky footer, independent of the heading.
+    const form = document.querySelector("#contact form");
+    const showForm = () => {
+      form?.removeAttribute("data-br-waiting");
+      form?.removeAttribute("data-br-pop");
+      entrance.disconnect();
+    };
+    const entrance = new IntersectionObserver(entries => {
+      if (!entries.some(entry => entry.isIntersecting)) return;
+      showForm();
+      if (!form?.matches(":focus-within")) form?.setAttribute("data-br-pop", "");
+    }, { rootMargin: "0px 0px -152px 0px" });
+    if (form && !form.matches(":focus-within")) {
+      form.setAttribute("data-br-waiting", "");
+      form.addEventListener("focusin", showForm, { once: true });
+      entrance.observe(form);
+    }
     return () => {
+      showForm();
+      form?.removeEventListener("focusin", showForm);
       hero.disconnect();
       reveal.disconnect();
       track?.querySelectorAll("[data-br-current]").forEach(slide => slide.removeAttribute("data-br-current"));

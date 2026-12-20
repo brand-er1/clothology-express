@@ -104,26 +104,35 @@ src="https://www.facebook.com/tr?id=1216696009252721&ev=PageView&noscript=1"
   }
 }
 
-/* Keep flat-lays on the same white surface across swatches. */
-#teamwear li.flex-col > div.aspect-square { background: #fff; isolation: isolate; }
+/* Align the visible garment bounds, not the source canvas, across colors. */
+#teamwear li.flex-col > div.aspect-square { background: white; isolation: isolate; }
 #teamwear li.flex-col > div.aspect-square > img {
   object-fit: contain;
-  transform: scale(var(--garment-fit, 1.04));
+  transform: var(--garment-frame, none);
   filter: brightness(1.005);
 }
 #teamwear li.flex-col > div.aspect-square > img[src*="-black-front"] {
   filter: grayscale(1) brightness(1.14);
 }
-#teamwear .aspect-square > img[src*="polo-gray"] { --garment-fit: .94; }
-#teamwear .aspect-square > img[src*="polo-white-cut"] { --garment-fit: .82; }
-#teamwear .aspect-square > img[src*="shorts-gray"] { --garment-fit: .86; }
-#teamwear .aspect-square > img[src*="shorts-white"] { --garment-fit: .86; }
-#teamwear .aspect-square > img[src*="shorts-black"] { --garment-fit: 1.15; }
-#teamwear .aspect-square > img[src*="/hoodie-"],
-#teamwear .aspect-square > img[src*="%2Fhoodie-"] { --garment-fit: .96; }
-#teamwear .aspect-square > img[src*="hoodie-white-cut"] { --garment-fit: .82; }
-#teamwear .aspect-square > img[src*="ziphoodie-white"] { --garment-fit: 1.1; }
-#teamwear .aspect-square > img[src*="ziphoodie-black"] { --garment-fit: .98; }
+#teamwear li.flex-col > span { flex-grow: 1; }
+#teamwear img[src*="tshirt-gray-front.webp"] { --garment-frame: translate(0.11%, 1.63%) scale(1.1137, 1.0765); }
+#teamwear img[src*="tshirt-white-front.webp"] { --garment-frame: translate(-0.94%, 0.06%) scale(1.1264, 1.1522); }
+#teamwear img[src*="tshirt-black-front.png"] { --garment-frame: translate(-0.73%, 1.10%) scale(1.0713, 1.1253); }
+#teamwear img[src*="polo-gray-front.webp"] { --garment-frame: translate(-0.42%, 1.70%) scale(0.9560, 0.9702); }
+#teamwear img[src*="polo-white-cut.webp"] { --garment-frame: translate(0.03%, 0.07%) scale(0.8353, 0.8416); }
+#teamwear img[src*="polo-black-front.webp"] { --garment-frame: translate(-0.26%, 1.84%) scale(1.0809, 1.0476); }
+#teamwear img[src*="sweatshirt-gray-front.webp"] { --garment-frame: translate(-0.40%, 2.49%) scale(1.1595, 1.1571); }
+#teamwear img[src*="sweatshirt-white-front.webp"] { --garment-frame: translate(-1.19%, 0.98%) scale(1.1059, 1.1191); }
+#teamwear img[src*="sweatshirt-black-front.webp"] { --garment-frame: translate(-0.78%, 0.49%) scale(1.0612, 1.1055); }
+#teamwear img[src*="shorts-gray-front.webp"] { --garment-frame: translate(-2.49%, -0.51%) scale(1.0374, 1.0293); }
+#teamwear img[src*="shorts-white-front.webp"] { --garment-frame: translate(3.06%, 0.99%) scale(1.0565, 1.1076); }
+#teamwear img[src*="shorts-black-front.webp"] { --garment-frame: translate(-0.39%, 2.56%) scale(1.1457, 1.1171); }
+#teamwear img[src*="hoodie-gray-front.webp"] { --garment-frame: translate(0.00%, 1.69%) scale(0.9830, 0.9615); }
+#teamwear img[src*="hoodie-white-cut.webp"] { --garment-frame: translate(0.26%, 0.00%) scale(0.8178, 0.8209); }
+#teamwear img[src*="hoodie-black-front.webp"] { --garment-frame: translate(-0.50%, 2.01%) scale(1.0212, 0.9559); }
+#teamwear img[src*="ziphoodie-gray-front.webp"] { --garment-frame: translate(-0.73%, 3.17%) scale(1.0709, 1.0836); }
+#teamwear img[src*="ziphoodie-white-front.webp"] { --garment-frame: translate(-0.64%, 2.58%) scale(1.0849, 1.1473); }
+#teamwear img[src*="ziphoodie-black-front.webp"] { --garment-frame: translate(-0.45%, 3.13%) scale(1.0311, 1.0176); }
 </style>
 </head><body class="font-sans">
 <!-- 이 파일은 한국 랜딩(kr-landing)과 같은 디자인입니다. 클래스를 바꾸면 jp-landing 에서 npm run build:us-css 로 public/us.css 를 다시 만드세요. -->

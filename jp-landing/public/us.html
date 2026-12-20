@@ -74,6 +74,11 @@ src="https://www.facebook.com/tr?id=1216696009252721&ev=PageView&noscript=1"
   }
   [data-br-enter] { animation: br-rise .46s cubic-bezier(.2,.75,.25,1) var(--br-wait,0ms) backwards; }
   [data-br-enter]:is(figure,li) { animation-name: br-card; }
+  :is(#guide,#contact) [data-br-enter] {
+    animation-duration: .32s;
+    animation-timing-function: cubic-bezier(.16,.8,.26,1);
+  }
+  :is(#guide,#contact) [data-br-enter]:focus-within { animation: none; }
   #about [data-br-enter] { transform-origin: left; animation-name: br-fill; animation-duration: .75s; }
   :is(#portfolio figure,#apparel ul.mt-5 > li,#teamwear li.flex-col) {
     transition: translate .28s ease, box-shadow .28s ease;
@@ -487,6 +492,8 @@ form.onsubmit=async e=>{e.preventDefault();if(btn.disabled)return;
       "#about li > span > span", "#apparel ul.mt-5 > li",
       "#budget .wrap > ul > li", "#process ol > li", "#portfolio figure",
       "#teamwear li.flex-col",
+      "#guide > .wrap > div:first-child", "#guide details",
+      "#contact > .wrap > div:first-child", "#contact form",
       ":is(#about,#apparel,#budget,#process,#portfolio,#teamwear,#ai) h2"
     ];
     const targets = document.querySelectorAll(selectors.join(", "));

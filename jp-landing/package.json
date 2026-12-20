@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "node --test --experimental-strip-types tests/unit/*.test.ts",
     "test:db": "bash tests/db/run.sh",
-    "test:e2e": "node tests/e2e/run.mjs"
+    "test:e2e": "node tests/e2e/run.mjs",
+    "build:us-css": "tailwindcss -c us-src/tailwind.config.js -i us-src/us.css -o public/us.css --minify"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",

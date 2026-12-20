@@ -155,4 +155,4 @@ e2e는 실제 Supabase, Meta, Google, LINE에 접속하지 않습니다. 외부 
 
 - 한국 랜딩(`kr-landing`)과 같은 디자인·섹션 구성의 정적 영어 페이지입니다. 같은 `/api/inquiries` 로 저장됩니다.
 - 스타일은 `public/us.css` 이며, `us-src/`(한국 랜딩과 같은 Tailwind 테마)에서 만듭니다. `us.html` 의 클래스를 바꾼 뒤에는 `npm run build:us-css` 를 실행하세요.
-- 연락 수단: 이메일(필수, DB 저장·중복 확인에 사용) + WeChat ID·Instagram(선택)과 「선호 연락 수단」. WeChat ID는 문의 내용(message)에, Instagram은 `instagram` 열에 저장됩니다.
+- 연락 수단: 이메일(필수, DB 저장·중복 확인에 사용) + WhatsApp·WeChat ID·Instagram(선택)과 「선호 연락 수단」. WhatsApp·WeChat ID는 문의 내용(message)에, Instagram은 `instagram` 열에 저장됩니다.

@@ -18,6 +18,8 @@ export function MobileReveal() {
       "#about li > span > span", "#apparel ul.mt-5 > li",
       "#budget .wrap > ul > li", "#process ol > li", "#portfolio figure",
       "#teamwear li.flex-col",
+      "#guide > .wrap > div:first-child", "#guide details",
+      "#contact > .wrap > div:first-child", "#contact form",
       ":is(#about,#apparel,#budget,#process,#portfolio,#teamwear,#ai) h2"
     ];
     const targets = document.querySelectorAll<HTMLElement>(selectors.join(", "));

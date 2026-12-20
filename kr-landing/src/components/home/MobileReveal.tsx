@@ -2,56 +2,56 @@
 
 import { useEffect } from "react";
 
-const targets = [
-  "main > section[id] h2",
-  "#about ul > li",
-  "#apparel > .wrap > ul > li",
-  "#budget .wrap > ul > li",
-  "#process ol > li",
-  "#portfolio figure",
-  "#guide details",
-].join(", ");
-
 export function MobileReveal() {
   useEffect(() => {
-    if (!("IntersectionObserver" in window) || !Element.prototype.animate) return;
+    const section = document.getElementById("portfolio");
+    if (!section || !("IntersectionObserver" in window) || !Element.prototype.animate) return;
 
     const mobile = window.matchMedia("(max-width: 767px) and (prefers-reduced-motion: no-preference)");
+    const cards = section.querySelectorAll<HTMLElement>("figure");
+    const originalOverflow = section.style.overflowX;
     const active = new Set<Animation>();
+    const seen = new Set<Element>();
+
+    // Keep the observed boxes in place until they clear the fixed bottom bar.
     const observer = new IntersectionObserver(entries => {
       for (const { target, isIntersecting } of entries) {
-        if (!isIntersecting || !mobile.matches) continue;
+        if (!isIntersecting || !mobile.matches || seen.has(target)) continue;
+        seen.add(target);
         observer.unobserve(target);
-        if (target.matches(":focus-within")) continue;
+        (target as HTMLElement).style.removeProperty("opacity");
 
-        const from = target.matches("h2, :nth-child(odd)") ? -18 : 18;
+        const from = target.matches(":nth-child(odd)") ? "-50vw" : "50vw";
         const animation = target.animate(
-          [
-            { transform: `translateX(${from}px)`, opacity: 0.15 },
-            { transform: "translateX(0)", opacity: 1 },
-          ],
-          { duration: 220, easing: "cubic-bezier(.15,.8,.25,1)" }
+          [{ transform: `translateX(${from})` }, { transform: "translateX(0)" }],
+          { duration: 220, easing: "cubic-bezier(.18,.65,.3,1)" }
         );
         active.add(animation);
         animation.onfinish = animation.oncancel = () => { active.delete(animation); };
       }
-    });
+    }, { rootMargin: "0px 0px -96px 0px" });
 
     function stop() {
       observer.disconnect();
       active.forEach(animation => animation.cancel());
       active.clear();
+      cards.forEach(card => card.style.removeProperty("opacity"));
+      if (section) section.style.overflowX = originalOverflow;
     }
 
     function sync() {
       stop();
-      if (mobile.matches) {
-        document.querySelectorAll(targets).forEach(node => observer.observe(node));
-      }
+      if (!mobile.matches || !section) return;
+      section.style.overflowX = CSS.supports("overflow-x", "clip") ? "clip" : "hidden";
+      cards.forEach(card => {
+        if (seen.has(card)) return;
+        card.style.opacity = "0";
+        observer.observe(card);
+      });
     }
 
-    sync();
     mobile.addEventListener("change", sync);
+    sync();
     return () => {
       mobile.removeEventListener("change", sync);
       stop();

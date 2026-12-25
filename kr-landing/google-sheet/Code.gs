@@ -1,3 +1,4 @@
+/** @OnlyCurrentDoc */
 /**
  * 브랜더 한국 랜딩(kr-landing) → 구글 시트 「Brand-er 잠재고객」 연동 (Apps Script 웹 앱)
  *
@@ -25,6 +26,17 @@ function doPost(e) {
     var body = JSON.parse((e && e.postData && e.postData.contents) || "{}");
     var secret = PropertiesService.getScriptProperties().getProperty("SHARED_SECRET");
     if (!secret || body.secret !== secret) return json_({ ok: false, error: "unauthorized" });
+    // 읽기 전용 대조: 접수 ID 열만 반환. 인증 전 호출 불가, 시트에는 쓰지 않음.
+    if (body.action === "audit") {
+      lock.waitLock(20000);
+      var auditSheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SHEET_NAME);
+      if (!auditSheet || auditSheet.getLastRow() === 0) return json_({ok:true, ids:[]});
+      var auditHeader = auditSheet.getRange(1,1,1,Math.max(1,auditSheet.getLastColumn())).getValues()[0];
+      var auditCol = auditHeader.indexOf("접수 ID")+1;
+      if (!auditCol) return json_({ok:false,error:"접수 ID 열 없음"});
+      var ids = auditSheet.getLastRow() > 1 ? auditSheet.getRange(2,auditCol,auditSheet.getLastRow()-1,1).getValues().map(function(r){return String(r[0]);}).filter(function(id){return /^[0-9a-f-]{36}$/i.test(id);}) : [];
+      return json_({ok:true,ids:ids});
+    }
     if (!body.id || !Array.isArray(body.row) || !Array.isArray(body.headers)) return json_({ ok: false, error: "bad request" });
 
     lock.waitLock(20000);

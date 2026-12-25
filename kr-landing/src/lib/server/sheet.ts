@@ -33,7 +33,7 @@ export async function postRowToSheet(row: Record<string, unknown>, id: string, a
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ secret: serverEnv.sheetWebhookSecret, id, headers: sheetHeaders(), row: buildSheetRow(row, id, at) }),
-      redirect: "follow"
+      redirect: "follow", signal: AbortSignal.timeout(12000)
     });
   } catch (e) {
     return { ok: false, error: `웹 앱에 접속하지 못했습니다: ${String((e as Error).message ?? e)}` };
@@ -51,4 +51,16 @@ export async function postRowToSheet(row: Record<string, unknown>, id: string, a
 export async function appendToSheet(row: Record<string, unknown>, id: string, at = new Date()): Promise<boolean> {
   if (!serverEnv.sheetWebhookUrl || !serverEnv.sheetWebhookSecret) return false;
   return (await postRowToSheet(row, id, at)).ok;
+}
+
+/** 기존 Apps Script가 audit 동작을 지원하면 시트의 실제 접수 ID를 읽기 전용으로 조회한다. */
+export async function readSheetIds(): Promise<{ok:true;ids:string[]}|{ok:false;error:string}> {
+  if (!serverEnv.sheetWebhookUrl || !serverEnv.sheetWebhookSecret) return {ok:false,error:"구글 시트 환경변수가 없습니다."};
+  try {
+    const res = await fetch(serverEnv.sheetWebhookUrl,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({action:"audit",secret:serverEnv.sheetWebhookSecret}),redirect:"follow",signal:AbortSignal.timeout(20000)});
+    const data = await res.json();
+    if (res.ok && data.ok === true && Array.isArray(data.ids) && data.ids.every((id:unknown)=>typeof id==="string" && /^[0-9a-f-]{36}$/i.test(id))) return {ok:true,ids:data.ids};
+    if (data.error === "bad request") return {ok:false,error:"현재 Apps Script가 읽기 전용 대조 기능을 지원하지 않습니다. 아래 확인·복구 기능은 기존 연동으로 사용할 수 있습니다."};
+    return {ok:false,error:"시트 접수 ID를 확인하지 못했습니다. 비밀키 및 접수 ID 열을 확인하세요."};
+  } catch {return {ok:false,error:"시트 읽기 전용 조회에 실패했습니다. 확인·복구 기능을 사용하거나 Apps Script 배포를 확인하세요."};}
 }

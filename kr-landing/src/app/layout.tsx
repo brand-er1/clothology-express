@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Noto_Sans_KR } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/lib/config";
+import { LandingAnalytics } from "@/components/LandingAnalytics";
 import { TrackingBoot } from "@/components/TrackingBoot";
 import { ConsentBanner } from "@/components/ConsentBanner";
 
@@ -54,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         ) : null}
         {children}
         <TrackingBoot />
+        <LandingAnalytics />
         <ConsentBanner />
       </body>
     </html>

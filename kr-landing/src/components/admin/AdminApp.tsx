@@ -4,6 +4,7 @@ import { createClient, type Session, type SupabaseClient } from "@supabase/supab
 import { siteConfig } from "@/lib/config";
 import { BUDGETS, ALL_TYPES, QUANTITIES, STATUSES, TABLE, UPLOAD_BUCKET } from "@/lib/inquiry";
 import { toCsv, type InquiryRow } from "@/lib/admin-csv";
+import { AnalyticsPanel } from "./AnalyticsPanel";
 
 const PAGE = 50;
 const label = <T extends readonly { value: string }[]>(list: T, v: string | null, key: "label" | "admin" = "label") =>
@@ -107,9 +108,10 @@ function Dashboard({ email }: { email: string }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [sel, setSel] = useState<InquiryRow | null>(null);
-  const [tab, setTab] = useState<"list" | "report" | "sheet">("list");
+  const [tab, setTab] = useState<"overview" | "list" | "report" | "sheet">("overview");
   const [campaigns, setCampaigns] = useState<string[]>([]);
 
+  const getToken = useCallback(async () => (await client().auth.getSession()).data.session?.access_token ?? "", []);
   const load = useCallback(async () => {
     setLoading(true); setError("");
     const q = applyFilters(client().from(TABLE).select("*", { count: "exact" }), f)
@@ -124,7 +126,7 @@ function Dashboard({ email }: { email: string }) {
   useEffect(() => {
     const id = new URLSearchParams(location.search).get("id");
     if (!id || !/^[0-9a-f-]{36}$/i.test(id)) return;
-    client().from(TABLE).select("*").eq("id", id).maybeSingle().then(({ data }) => { if (data) setSel(data as InquiryRow); });
+    client().from(TABLE).select("*").eq("id", id).maybeSingle().then(({ data }) => { if (data) { setSel(data as InquiryRow); setTab("list"); } });
   }, []);
   useEffect(() => {
     client().from(TABLE).select("utm_campaign").not("utm_campaign", "is", null).limit(2000)
@@ -152,17 +154,17 @@ function Dashboard({ email }: { email: string }) {
   return (
     <main className="min-h-screen bg-paper text-[13px]">
       <header className="sticky top-0 z-20 border-b border-ink bg-white">
-        <div className="flex h-14 items-center gap-4 px-4 md:px-6">
-          <p className="font-en text-[13px] font-bold tracking-[0.08em]">BRAND-ER KR · 상담 신청 관리</p>
+        <div className="flex min-h-14 flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2 md:px-6">
+          <p className="font-en text-[13px] font-bold tracking-[0.08em]">BRAND-ER KR · 운영 관리</p>
           <nav className="flex gap-1">
-            {(["list", "report", "sheet"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`px-3 py-1.5 ${tab === t ? "bg-ink text-white" : "text-sub hover:text-ink"}`}>{t === "list" ? "문의 목록" : t === "report" ? "광고 소재별 분석" : "구글 시트"}</button>)}
+            {(["overview", "list", "report", "sheet"] as const).map((t) => <button key={t} onClick={() => setTab(t)} className={`px-3 py-1.5 ${tab === t ? "bg-ink text-white" : "text-sub hover:text-ink"}`}>{t === "overview" ? "대시보드" : t === "list" ? "문의 목록" : t === "report" ? "광고 소재별 분석" : "구글 시트"}</button>)}
           </nav>
           <span className="ml-auto hidden text-sub sm:inline">{email}</span>
           <button className="border border-line px-3 py-1.5 hover:border-ink" onClick={() => client().auth.signOut()}>로그아웃</button>
         </div>
       </header>
 
-      <form className="flex flex-wrap items-end gap-3 border-b border-line bg-ivory px-4 py-4 md:px-6" onSubmit={(e) => { e.preventDefault(); setPage(0); setF(draft); }}>
+      {(tab === "list" || tab === "report") && <form className="flex flex-wrap items-end gap-3 border-b border-line bg-ivory px-4 py-4 md:px-6" onSubmit={(e) => { e.preventDefault(); setPage(0); setF(draft); }}>
         <Field label="검색 (이름·전화·이메일·회사·카톡·IG)"><input className="field min-h-[38px] w-[220px] py-1.5 text-[13px]" value={draft.q} onChange={(e) => setDraft({ ...draft, q: e.target.value })} /></Field>
         <Field label="상태"><Select value={draft.status} onChange={(v) => setDraft({ ...draft, status: v })} opts={STATUSES.map((s) => [s.value, s.admin])} /></Field>
         <Field label="제작 방식"><Select value={draft.type} onChange={(v) => setDraft({ ...draft, type: v })} opts={ALL_TYPES.map((s) => [s.value, s.admin])} /></Field>
@@ -173,9 +175,9 @@ function Dashboard({ email }: { email: string }) {
         <button className="bg-ink px-4 py-2 font-bold text-white">조회</button>
         <button type="button" className="border border-line px-3 py-2" onClick={() => { setDraft(EMPTY); setF(EMPTY); setPage(0); }}>초기화</button>
         <button type="button" className="ml-auto border border-ink px-3 py-2 font-bold" onClick={exportCsv}>CSV 다운로드</button>
-      </form>
+      </form>}
 
-      {tab === "sheet" ? <SheetPanel /> : tab === "report" ? <Report f={f} /> : (
+      {tab === "overview" ? <AnalyticsPanel getToken={getToken} onInquiries={()=>setTab("list")} onSheet={()=>setTab("sheet")} /> : tab === "sheet" ? <SheetPanel /> : tab === "report" ? <Report f={f} /> : (
         <div className="grid lg:grid-cols-[1fr_440px]">
           <section className="min-w-0">
             <p className="px-4 py-3 text-sub md:px-6">{loading ? "불러오는 중…" : `총 ${count}건`}{error && <span className="ml-3 text-burgundy">{error}</span>}</p>
@@ -330,33 +332,47 @@ function Report({ f }: { f: Filters }) {
 }
 
 
-type SheetOut = { ok: boolean; config?: { url: boolean; secret: boolean }; error?: string; total?: number; added?: number; duplicate?: number; failed?: number; remaining?: number };
+type SheetOut = { ok: boolean; config?: { url: boolean; secret: boolean }; error?: string; total?: number; added?: number; duplicate?: number; failed?: number; remaining?: number; nextCursor?: string|null; matched?:number; missing?:number; missingRows?:{id:string;created_at:string}[]; checkedAt?:string };
 function SheetPanel() {
   const [busy, setBusy] = useState("");
   const [out, setOut] = useState<{ kind: string; r: SheetOut } | null>(null);
-  const run = async (action: "check" | "sync") => {
+  const run = async (action: "check" | "sync" | "audit") => {
     setBusy(action); setOut(null);
+    let added=0,duplicate=0,failed=0,cursor:string|undefined;
     try {
       const { data } = await client().auth.getSession();
-      const res = await fetch("/api/admin/sheet", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token ?? ""}` }, body: JSON.stringify({ action }) });
-      setOut({ kind: action, r: (await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }))) as SheetOut });
-    } catch (e) { setOut({ kind: action, r: { ok: false, error: String(e) } }); }
+      do {
+        const res = await fetch("/api/admin/sheet", { method: "POST", headers: { "content-type": "application/json", authorization: `Bearer ${data.session?.access_token ?? ""}` }, body: JSON.stringify({ action,cursor }) });
+        const r = (await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }))) as SheetOut;
+        if(action==="sync"){
+          added+=r.added??0;duplicate+=r.duplicate??0;failed+=r.failed??0;
+          setOut({kind:action,r:{...r,added,duplicate,failed,ok:r.ok&&failed===0,remaining:Math.max(0,(r.total??0)-added-duplicate-failed)}});
+          if(!r.ok||!r.nextCursor||r.nextCursor===cursor) break;
+          cursor=r.nextCursor;
+        }else {setOut({kind:action,r});break;}
+      } while(action==="sync");
+    } catch (e) { setOut({ kind: action, r: { ok: false, error: String(e), added,duplicate,failed } }); }
     setBusy("");
   };
   const r = out?.r;
   return (
     <section className="max-w-[760px] px-4 py-6 text-[14px] leading-relaxed md:px-6">
-      <h2 className="text-[16px] font-bold">구글 시트 연동</h2>
-      <p className="mt-2 text-sub">새 상담 신청은 저장 직후 「Brand-er 잠재고객」 시트의 「한국 랜딩 상담신청」 탭 맨 아래에 자동으로 추가됩니다. 연동이 안 될 때는 아래 「연결 확인」으로 원인을 볼 수 있습니다.</p>
+      <h2 className="text-[22px] font-bold">구글 시트 누락 검증</h2>
+      <p className="mt-2 text-sub">새 상담 신청은 저장 직후 「Brand-er 잠재고객」 시트의 「한국 랜딩 상담신청」 탭 맨 아래에 자동으로 추가됩니다. 접수 ID를 기준으로 실제 한국 문의만 대조합니다. 테스트 문의와 다른 탭은 제외합니다.</p>
       <div className="mt-5 flex flex-wrap gap-2">
+        <button disabled={!!busy} onClick={() => run("audit")} className="rounded-lg bg-burgundy px-4 py-2 font-bold text-white disabled:opacity-50">{busy === "audit" ? "대조 중…" : "누락 확인 (읽기 전용)"}</button>
         <button disabled={!!busy} onClick={() => run("check")} className="bg-ink px-4 py-2 font-bold text-white disabled:opacity-50">{busy === "check" ? "확인 중…" : "연결 확인 (테스트 행 1줄 추가)"}</button>
         <button disabled={!!busy} onClick={() => run("sync")} className="border border-ink px-4 py-2 font-bold disabled:opacity-50">{busy === "sync" ? "보내는 중…" : "기존 신청 시트로 보내기"}</button>
       </div>
+      <p className="mt-3 text-[13px] text-sub">기존 신청 시트로 보내기: 모든 접수 ID를 확인한 후 누락분만 복구합니다. 시트에 이미 있는 행은 추가하지 않습니다.</p>
       {r && (
         <div role="status" className={`mt-5 border p-4 ${r.ok ? "border-[#2e7d32] bg-[#eef7ee]" : "border-burgundy bg-burgundy-soft"}`}>
           {r.config && <p>Vercel 설정 — 웹 앱 URL: <b>{r.config.url ? "있음" : "없음"}</b> · 비밀키: <b>{r.config.secret ? "있음" : "없음"}</b></p>}
           {out?.kind === "check" && r.ok && <p className="mt-1 font-bold">연결 성공! 시트에 「연결 확인용 행」이 추가됐습니다(지워도 됩니다).</p>}
-          {out?.kind === "sync" && r.total !== undefined && <p className="mt-1">신청 {r.total}건 중 새로 추가 <b>{r.added}</b> · 이미 있음 {r.duplicate} · 실패 {r.failed}{r.remaining ? ` · 남은 건 ${r.remaining} (버튼을 한 번 더 누르세요)` : ""}</p>}
+          {out?.kind === "audit" && r.ok && <div className="mt-3"><p className="font-bold">DB {r.total}건 · 시트 반영 {r.matched}건 · 누락 {r.missing}건</p>{r.checkedAt&&<p className="text-sub">대조 시각: {fmt(r.checkedAt)}</p>}{r.missingRows?.length ? <ul className="mt-3 space-y-2">{r.missingRows.map(row=><li key={row.id}><a className="underline" href={"/admin?id="+row.id}>{fmt(row.created_at)} 접수 · {row.id.slice(0,8)}</a></li>)}</ul>:null}</div>}
+          {out?.kind === "sync" && r.total !== undefined && <p className="mt-1">신청 {r.total}건 중 새로 추가 <b>{r.added}</b> · 이미 있음 {r.duplicate} · 실패 {r.failed}{r.remaining ? ` · 미확인 ${r.remaining}건` : ""}</p>}
+          {out?.kind === "sync" && !busy && r.ok && !r.remaining && <p className="mt-2 font-bold">전체 대조 완료 · 누락 발견 {r.added??0}건, 복구 완료. 현재 미반영 0건 (대조 시점).</p>}
+          {out?.kind === "sync" && busy && <p className="mt-2 text-sub">전체 대조 진행 중…</p>}
           {r.error && <p className="mt-1 font-bold text-burgundy">{r.error}</p>}
         </div>
       )}

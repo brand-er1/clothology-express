@@ -320,6 +320,10 @@ await check("관리자 「구글 시트」: 연결 확인 성공, 빠진 신청�
   await p.goto(`${APP}/admin`, { waitUntil: "networkidle" });
   await p.fill("#ad-email", USERS.admin.email); await p.fill("#ad-pw", USERS.admin.password); await p.getByRole("button", { name: "로그인" }).click();
   await p.getByRole("button", { name: "구글 시트" }).click();
+  const snapshot=JSON.stringify(g);
+  await p.getByRole("button",{name:"누락 확인 (읽기 전용)"}).click();
+  await p.getByText(/누락 1건/).waitFor({timeout:8000});
+  assert(JSON.stringify(g)===snapshot,"읽기 전용 조회가 시트를 변경함");
   await p.getByRole("button", { name: /연결 확인/ }).click(); await p.getByText("연결 성공").waitFor({ timeout: 8000 });
   assert(String(g.at(-1)[idCol]).startsWith("connection-test-"), "연결 확인 행 없음");
   const before = g.length;
@@ -349,7 +353,7 @@ await check("관리자: 목록·검색/필터·상세·첨부 이미지·상태 
   const head = await (await fetch(`${APP}/admin`)).headers;
   assert(head.get("x-frame-options") === "DENY" && (head.get("x-robots-tag") ?? "").includes("noindex"), "admin 헤더");
   await p.fill("#ad-email", USERS.admin.email); await p.fill("#ad-pw", USERS.admin.password); await p.getByRole("button", { name: "로그인" }).click();
-  await p.getByText("문의 목록").waitFor({ timeout: 8000 });
+  await p.getByRole("button", { name: "문의 목록", exact: true }).click({ timeout: 8000 });
   assert(await p.locator("[data-consent-banner]").count() === 0, "관리자 화면에 동의 배너");
   assert(await p.evaluate(() => typeof window.fbq === "undefined"), "관리자 화면에서 Pixel 동작");
   await p.waitForTimeout(800);

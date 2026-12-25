@@ -60,6 +60,7 @@ export default function Privacy() {
         <ul className="mt-2 list-disc pl-6">
           <li>Meta 픽셀·전환 API(Meta Platforms, Inc.): 광고 효과 측정. 상담 신청 시 연락처·이메일을 복원할 수 없는 형태(해시)로 바꾸어 보낼 수 있습니다.</li>
           <li>Google 애널리틱스 4(Google LLC): 방문 분석</li>
+          <li>브랜더 자체 방문 분석: 동의한 브라우저의 임의 식별값, 방문 시각, 화면이 보이는 시간, 기기 유형 및 유입 경로 분류를 수집합니다. 이름·연락처·IP 원문은 수집하지 않으며 쿠키 설정에서 측정을 중지할 수 있습니다.</li>
         </ul>
         <p className="mt-4">측정 거부·재개는 언제든 바꿀 수 있습니다: <ConsentSettingsLink /></p>
 

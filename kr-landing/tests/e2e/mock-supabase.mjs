@@ -48,6 +48,7 @@ export function startMock(port) {
         const x = r[k];
         if (op === "eq") return String(x) === val;
         if (op === "gte") return String(x) >= val;
+        if (op === "gt") return String(x) > val;
         if (op === "lt") return String(x) < val;
         if (op === "is") return val === "null" ? x == null : String(x) === val;
         if (op === "not") return rest[0] === "is" && rest[1] === "null" ? x != null : true;
@@ -83,6 +84,15 @@ export function startMock(port) {
       const table = p.split("/")[3]; const params = url.searchParams;
       const wantsObj = (req.headers.accept ?? "").includes("vnd.pgrst.object");
       const countExact = (req.headers.prefer ?? "").includes("count=exact");
+      if (p === "/rest/v1/rpc/kr_landing_metrics") {
+        if(who_.role!=="service") return send(res,403,{message:"denied"});
+        const inquiries=state.rows.filter(r=>!r.is_test);
+        return send(res,200,{updatedAt:new Date().toISOString(),firstTrackedAt:null,dau:0,wau:0,mau:0,sessions:0,views:0,avgSeconds:null,allInquiries:inquiries.length,newInquiries:inquiries.filter(r=>r.status==="new").length,todayInquiries:inquiries.length,periodInquiries:inquiries.length,daily:[],devices:{},sources:{}});
+      }
+      if(p === "/rest/v1/rpc/kr_landing_record_visit") {
+        if(who_.role!=="service") return send(res,403,{message:"denied"});
+        return send(res,204);
+      }
       if (table === "jp_admins") {
         const rows = who_.role === "service" ? [...ADMINS].map((id) => ({ user_id: id })) : who_.user && ADMINS.has(who_.user.id) ? [{ user_id: who_.user.id }] : [];
         const f = filter(rows, params).map((r) => pick(r, params.get("select")));
